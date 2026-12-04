@@ -193,7 +193,7 @@ export function recordWarnings(invoices: RecordInvoice[], sellerGstin: string, c
   for (const inv of invoices) {
     const credited = inv.creditNotes?.length ?? 0
     if (inv.status === "RETURN_RECEIVED" && !credited) {
-      warnings.push(`${inv.invoiceNumber} (order ${inv.orderCode}): the return has been received. Marking it refunded issues the credit note, which goes in the GSTR-1 of the quarter it is issued in.`)
+      warnings.push(`${inv.invoiceNumber} (order ${inv.orderCode}): the return has been received. Marking it refunded issues the credit note, which goes in the GSTR-1 of the period it is issued in.`)
     } else if (inv.status === "REFUNDED" && !credited) {
       warnings.push(`${inv.invoiceNumber} (order ${inv.orderCode}) was refunded without a credit note, so the GST on it is not reduced.`)
     }
@@ -226,7 +226,7 @@ export function buildGstr1(
   sellerStateCode: string,
   creditNotes: RecordCreditNote[] = []
 ) {
-  if (!period.fp) throw new Error("GSTR-1 is prepared for a quarter")
+  if (!period.fp) throw new Error("GSTR-1 is prepared for a return period")
   const own = sortInvoices(invoices.filter((inv) => inv.sellerGstin === sellerGstin))
   const ownCn = sortCreditNotes(creditNotes.filter((cn) => cn.sellerGstin === sellerGstin))
   const warnings: string[] = []
@@ -300,7 +300,7 @@ export function buildGstr1(
     .filter((r) => {
       if (!isNegative(r.parts)) return true
       warnings.push(
-        `Credit notes to ${placeOfSupplyLabel(r.pos)} at ${r.rt}% come to more than this quarter's sales there (taxable value ${rupees(-r.parts.txval).toFixed(2)} below zero). The portal does not take a negative B2C small row, so it is left out of the file: enter the reduction in B2C small on the portal by hand, or ask your CA.`
+        `Credit notes to ${placeOfSupplyLabel(r.pos)} at ${r.rt}% come to more than this period's sales there (taxable value ${rupees(-r.parts.txval).toFixed(2)} below zero). The portal does not take a negative B2C small row, so it is left out of the file: enter the reduction in B2C small on the portal by hand, or ask your CA.`
       )
       return false
     })

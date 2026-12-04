@@ -10,6 +10,7 @@ export const business = {
   stateCode: "07",
   gstin: "07FSKPB8774F1ZD",
   gstRegisteredOn: "2026-11-19",
+  qrmpFrom: "2027-01-01",
   annualReturnOptional: true,
   email: contact.email,
   phone: contact.phone,

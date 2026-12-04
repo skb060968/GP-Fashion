@@ -21,6 +21,7 @@ import {
   subHeads,
   totalHeads,
   zeroHeads,
+  type FilingScheme,
   type Heads,
   type PeriodSales,
   type ReturnKind,
@@ -45,7 +46,7 @@ export type ReturnDetails =
   | { kind: "GSTR1"; sales: PeriodSales; nil: boolean }
   | {
       kind: "GSTR3B"; sales: PeriodSales; itc: Heads; itcSource: ItcSource; suggested: Heads; registerBills: number; gstr2bLoaded: boolean
-      setOff: SetOff; cash: Heads; paidMonthly: Heads; balance: Heads; excess: Heads; nil: boolean
+      carried: Heads; setOff: SetOff; cash: Heads; paidMonthly: Heads; balance: Heads; excess: Heads; nil: boolean
     }
   | { kind: "ITC04"; sent: number; received: number }
   | { kind: "GSTR9"; sales: PeriodSales }
@@ -56,6 +57,7 @@ export type ReturnRow = {
   period: string
   label: string
   quarter: number | null
+  scheme: FilingScheme
   from: Date
   to: Date
   activeFrom: Date
@@ -86,6 +88,8 @@ function differs(snapshot: unknown, now: Snapshot | null): boolean {
 
 export const registeredOn = () => registrationDate(business.gstRegisteredOn)
 
+export const qrmpFrom = () => (business.qrmpFrom ? registrationDate(business.qrmpFrom) : null)
+
 export function returnYears(now = new Date()): number[] {
   const first = currentFyStart(registeredOn())
   const last = currentFyStart(now)
@@ -93,8 +97,15 @@ export function returnYears(now = new Date()): number[] {
 }
 
 export async function gstReturns(fyStart: number, now = new Date()) {
+  let opening = zeroHeads()
+  for (let y = currentFyStart(registeredOn()); y < fyStart; y++) opening = (await yearReturns(y, now, opening)).closingCredit
+  return yearReturns(fyStart, now, opening)
+}
+
+async function yearReturns(fyStart: number, now: Date, opening: Heads) {
   const reg = registeredOn()
-  const slots = returnCalendar(fyStart, reg, business.stateCode)
+  const qrmp = qrmpFrom()
+  const slots = returnCalendar(fyStart, reg, business.stateCode, qrmp)
   const fyFrom = istDay(fyStart, 3, 1), fyTo = istDay(fyStart + 1, 3, 1)
   const [{ invoices, creditNotes }, suggest, challans, filingRows] = await Promise.all([
     loadSalesRecords(fyFrom, fyTo),
@@ -108,7 +119,9 @@ export async function gstReturns(fyStart: number, now = new Date()) {
   const filings = new Map(filingRows.map((f) => [key(f.kind, f.period), f]))
   const sales = (s: ReturnSlot) => periodSales(invoices, creditNotes, s.from, s.to, business.stateCode)
   const carry = new Map<string, Heads>()
+  let ledger = opening
   const rows: ReturnRow[] = []
+  const recordsLink = (s: ReturnSlot) => `/admin/records?fy=${s.fyStart}&q=${s.scheme === "monthly" ? s.period : s.quarter}`
 
   for (const slot of slots) {
     const filing = filings.get(key(slot.kind, slot.period))
@@ -123,7 +136,7 @@ export async function gstReturns(fyStart: number, now = new Date()) {
       const suggested = suggestion.gstr2b ?? suggestion.register
       const source: ItcSource = filing?.itcSaved ? "saved" : suggestion.gstr2b ? "gstr2b" : suggestion.registerBills ? "register" : "none"
       const itc = filing?.itcSaved ? itcOf(filing) : suggested
-      const carried = slot.monthInQuarter === 1 ? carry.get(`${slot.fyStart}-Q${slot.quarter}`) ?? zeroHeads() : zeroHeads()
+      const carried = slot.monthInQuarter === 1 ? carry.get(`${slot.fyStart}-Q${slot.quarter}`) ?? zeroHeads() : ledger
       const so = setOff(s.tax, addHeads(itc, carried))
       if (slot.monthInQuarter === 0) carry.set(`${slot.fyStart}-Q${slot.quarter}`, so.creditLeft)
       const cash = roundRupees(so.cash)
@@ -137,7 +150,7 @@ export async function gstReturns(fyStart: number, now = new Date()) {
     } else if (slot.kind === "GSTR1") {
       const s = sales(slot)
       details = { kind: "GSTR1", sales: s, nil: s.invoices === 0 && s.creditNotes === 0 }
-      link = `/admin/records?fy=${slot.fyStart}&q=${slot.quarter}`
+      link = recordsLink(slot)
     } else if (slot.kind === "GSTR3B") {
       const s = sales(slot)
       const months = slots.filter((m) => m.kind === "PMT06" && m.fyStart === slot.fyStart && m.quarter === slot.quarter)
@@ -146,15 +159,18 @@ export async function gstReturns(fyStart: number, now = new Date()) {
       const suggested = suggestion.gstr2b ?? suggestion.register
       const source: ItcSource = filing?.itcSaved ? "saved" : suggestion.gstr2b ? "gstr2b" : suggestion.registerBills ? "register" : "none"
       const itc = filing?.itcSaved ? itcOf(filing) : suggested
-      const so = setOff(s.tax, itc)
+      const carried = ledger
+      const so = setOff(s.tax, addHeads(itc, carried))
+      ledger = so.creditLeft
       const cash = roundRupees(so.cash)
       const paidMonthly = monthly.filter((f) => f?.filedAt).reduce((t, f) => addHeads(t, paidOf(f)), zeroHeads())
       const balance = clampHeads(subHeads(cash, paidMonthly))
       const excess = clampHeads(subHeads(paidMonthly, cash))
       details = {
         kind: "GSTR3B", sales: s, itc, itcSource: source, suggested, registerBills: suggestion.registerBills, gstr2bLoaded: !!suggestion.gstr2b,
-        setOff: so, cash, paidMonthly, balance, excess, nil: s.invoices === 0 && s.creditNotes === 0 && totalHeads(itc) === 0,
+        carried, setOff: so, cash, paidMonthly, balance, excess, nil: s.invoices === 0 && s.creditNotes === 0 && totalHeads(itc) === 0,
       }
+      link = recordsLink(slot)
     } else if (slot.kind === "ITC04") {
       const sent = challans.filter((c) => !c.cancelledAt && c.date >= slot.from && c.date < slot.to).length
       const received = challans.filter((c) => c.receivedAt && c.receivedAt >= slot.from && c.receivedAt < slot.to).length
@@ -173,6 +189,7 @@ export async function gstReturns(fyStart: number, now = new Date()) {
       period: slot.period,
       label: slot.label,
       quarter: slot.quarter,
+      scheme: slot.scheme,
       from: slot.from,
       to: slot.to,
       activeFrom: slot.from < reg ? reg : slot.from,
@@ -191,10 +208,12 @@ export async function gstReturns(fyStart: number, now = new Date()) {
     fyStart,
     years: returnYears(now),
     registeredOn: reg,
+    qrmpFrom: qrmp,
     gstin: business.gstin,
     stateCode: business.stateCode,
     annualReturnOptional: business.annualReturnOptional,
     returns: rows,
+    closingCredit: ledger,
   }
 }
 
@@ -221,7 +240,7 @@ export type FilingInput = {
 }
 
 export async function saveFiling(input: FilingInput, now = new Date()) {
-  const slot = findSlot(input.kind, input.period, registeredOn(), business.stateCode)
+  const slot = findSlot(input.kind, input.period, registeredOn(), business.stateCode, qrmpFrom())
   if (!slot) throw new ReturnsError("This return is not due for this business", 404)
 
   let filedAt: Date | null = null

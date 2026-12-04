@@ -195,7 +195,7 @@ export default function PurchasesClient() {
       >
         <div className="space-y-4 font-jost text-sm">
           <p className="text-black/65">
-            After the 14th of the month following each quarter, open the GSTR-2B tile on the Returns Dashboard, download it as JSON and upload it here. Under QRMP, GSTR-2B is made for the quarter only, not for its first two months. Each GST bill is matched by supplier GSTIN and bill number, and the matched credit fills in GSTR-3B on the GST returns page.
+            After the 14th of the month following each return period, open the GSTR-2B tile on the Returns Dashboard, download it as JSON and upload it here. GSTR-2B is made every month while GSTR-3B is monthly; under QRMP it is made for the quarter only, not for its first two months. Each GST bill is matched by supplier GSTIN and bill number, and the matched credit fills in GSTR-3B on the GST returns page.
           </p>
           {data && data.imports.length === 0 && <p className="text-black/55">No GSTR-2B uploaded for this period.</p>}
           {data?.imports.map((i) => (

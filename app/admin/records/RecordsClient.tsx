@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Download, FileJson, FileSpreadsheet, FolderArchive } from "lucide-react"
 import { makeXlsx, type Sheet } from "@/lib/xlsx"
@@ -9,12 +9,31 @@ import { AdminPageHeader } from "@/components/admin/AdminShell"
 import { Alert, Card, Skeleton, btn, input } from "@/components/admin/ui"
 import { adminFetch } from "@/lib/admin/fetch"
 import { formatRupeesExact } from "@/lib/money"
-import { QUARTER_MONTHS, fyLabel, previousQuarter, type Quarter } from "@/lib/gst/period"
+import { choicePeriod, defaultRecordChoice, fyLabel, recordChoices, type Quarter } from "@/lib/gst/period"
+import { registrationDate } from "@/lib/gst/returns"
+import { business } from "@/lib/data/business"
 import { makeZip, type ZipEntry } from "@/lib/zip"
 
+const REGISTERED_ON = registrationDate(business.gstRegisteredOn)
+const QRMP_FROM = business.qrmpFrom ? registrationDate(business.qrmpFrom) : null
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const qrmpStartLabel = QRMP_FROM ? new Date(QRMP_FROM.getTime() + 330 * 60000) : null
+const QRMP_TEXT = qrmpStartLabel ? `${MONTH_NAMES[qrmpStartLabel.getUTCMonth()]} ${qrmpStartLabel.getUTCFullYear()}` : ""
+
 type RecordsResponse = {
-  period: { fyStart: number; quarter: Quarter | null; fp: string | null; label: string; slug: string; from: string; to: string }
+  period: { fyStart: number; quarter: Quarter | null; month: string | null; fp: string | null; label: string; slug: string; from: string; to: string }
   finished: boolean
+  returnPeriod: boolean
+  gstr3b: {
+    json: Record<string, unknown>
+    taxableValue: number
+    tax: { igst: number; cgst: number; sgst: number }
+    interStates: number
+    itc: { igst: number; cgst: number; sgst: number }
+    itcSource: "saved" | "gstr2b" | "register" | "none"
+    nil: boolean
+    filed: boolean
+  } | null
   years: number[]
   gstin: string
   placeholderGstin: boolean
@@ -54,6 +73,14 @@ type SavePicker = (options: { suggestedName: string; types: SaveType[] }) => Pro
 
 const ZIP_TYPE: SaveType = { description: "ZIP archive", accept: { "application/zip": [".zip"] } }
 const JSON_TYPE: SaveType = { description: "GSTR-1 file", accept: { "application/json": [".json"] } }
+const JSON_3B_TYPE: SaveType = { description: "GSTR-3B file", accept: { "application/json": [".json"] } }
+const sumHeads = (h: { igst: number; cgst: number; sgst: number }) => h.igst + h.cgst + h.sgst
+const ITC_FROM = {
+  saved: "Input tax credit as saved on the GST returns page.",
+  gstr2b: "Input tax credit from the bills that match GSTR-2B.",
+  register: "Input tax credit from the purchase register. GSTR-2B is not uploaded yet, so it is not checked.",
+  none: "No input tax credit: there are no GST bills in the purchase register for this period.",
+}
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 const XLSX_TYPE: SaveType = { description: "Excel workbook", accept: { [XLSX_MIME]: [".xlsx"] } }
 
@@ -98,16 +125,22 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export default function RecordsClient() {
   const params = useSearchParams()
-  const initial = previousQuarter()
+  const initial = defaultRecordChoice(new Date(), REGISTERED_ON, QRMP_FROM)
   const askedFy = Number(params.get("fy"))
   const askedQ = params.get("q")
-  const [fy, setFy] = useState(Number.isInteger(askedFy) && askedFy >= 2017 ? askedFy : initial.fyStart)
-  const [q, setQ] = useState<string>(askedQ && ["1", "2", "3", "4", "all"].includes(askedQ) ? askedQ : String(initial.quarter))
+  const startFy = Number.isInteger(askedFy) && askedFy >= 2017 ? askedFy : initial.fyStart
+  const [fy, setFy] = useState(startFy)
+  const [q, setQ] = useState<string>(askedQ && choicePeriod(startFy, askedQ) ? askedQ : startFy === initial.fyStart ? initial.choice : "all")
+  const choices = useMemo(() => recordChoices(fy, REGISTERED_ON, QRMP_FROM), [fy])
+  const changeFy = (y: number) => {
+    setFy(y)
+    if (!recordChoices(y, REGISTERED_ON, QRMP_FROM).some((c) => c.value === q)) setQ("all")
+  }
   const [data, setData] = useState<RecordsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
-  const [busy, setBusy] = useState<"zip" | "gstr1" | "itc04" | null>(null)
+  const [busy, setBusy] = useState<"zip" | "gstr1" | "gstr3b" | "itc04" | null>(null)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
 
   const load = useCallback(async () => {
@@ -128,6 +161,8 @@ export default function RecordsClient() {
 
   const gstr1Name = data?.period.fp ? `GSTR-1-${data.gstin}-${data.period.fp}.json` : ""
   const gstr1Xlsx = gstr1Name.replace(/\.json$/, ".xlsx")
+  const gstr3bName = data?.period.fp ? `GSTR-3B-${data.gstin}-${data.period.fp}.json` : ""
+  const periodWord = data?.period.month ? "month" : "quarter"
   const zipName = data ? `PBL-records-${data.period.slug}.zip` : ""
   const itc04Name = data ? `ITC-04-${data.gstin}-${data.period.slug}.xlsx` : ""
   const docCount = data ? data.invoices.length + data.creditNotes.length + data.challans.length + (data.purchaseRegister ? 1 : 0) : 0
@@ -171,13 +206,14 @@ export default function RecordsClient() {
         entries.push({ name: `${root}/${gstr1Name}`, data: enc.encode(JSON.stringify(data.gstr1)) })
         entries.push({ name: `${root}/${gstr1Xlsx}`, data: gstr1Workbook(data) })
       }
+      if (data.gstr3b) entries.push({ name: `${root}/${gstr3bName}`, data: enc.encode(JSON.stringify(data.gstr3b.json)) })
       await writeFile(handle, new Blob([makeZip(entries)], { type: "application/zip" }), zipName)
       const parts = [
         data.invoices.length ? `${data.invoices.length} ${data.invoices.length === 1 ? "invoice" : "invoices"}` : "",
         data.creditNotes.length ? `${data.creditNotes.length} ${data.creditNotes.length === 1 ? "credit note" : "credit notes"}` : "",
         data.challans.length ? `${data.challans.length} job work ${data.challans.length === 1 ? "challan" : "challans"}` : "",
       ].filter(Boolean)
-      setFlash(`Saved ${zipName}: ${parts.join(" and ")} with the ${parts.length > 1 ? "registers" : "register"}${data.gstr1 ? " and the GSTR-1 file (JSON and Excel)" : ""}.`)
+      setFlash(`Saved ${zipName}: ${parts.join(" and ")} with the ${parts.length > 1 ? "registers" : "register"}${data.gstr1 ? " and the GSTR-1 file (JSON and Excel)" : ""}${data.gstr3b ? " and the GSTR-3B file" : ""}.`)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not prepare the ZIP file")
     } finally {
@@ -220,6 +256,23 @@ export default function RecordsClient() {
     }
   }
 
+  const downloadGstr3b = async () => {
+    if (!data?.gstr3b) return
+    setError(null)
+    setFlash(null)
+    const handle = await pickSaveLocation(gstr3bName, JSON_3B_TYPE)
+    if (handle === "cancelled") return
+    setBusy("gstr3b")
+    try {
+      await writeFile(handle, new Blob([JSON.stringify(data.gstr3b.json)], { type: "application/json" }), gstr3bName)
+      setFlash(`Saved ${gstr3bName}. File GSTR-1 first, then upload this under GSTR-3B as described below.`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save the GSTR-3B file")
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const downloadItc04 = async () => {
     if (!data?.itc04) return
     setError(null)
@@ -238,19 +291,37 @@ export default function RecordsClient() {
   }
 
   const s = data?.summary
-  const gstr1Hint = !data
+  const notReturnHint = !data
     ? ""
     : data.period.quarter === null
-      ? "Choose a quarter to prepare GSTR-1."
+      ? "Choose a return period (a month, or a quarter under QRMP) to prepare the return files."
+      : data.period.month
+        ? `From ${QRMP_TEXT} returns are quarterly (QRMP): choose the quarter instead.`
+        : "Returns for this quarter are monthly: choose one of its months."
+  const gstr1Hint = !data
+    ? ""
+    : !data.returnPeriod
+      ? notReturnHint
       : data.placeholderGstin
         ? "Add the real GSTIN before preparing GSTR-1."
         : !data.gstr1
-          ? "No invoices or credit notes in this quarter. File a nil GSTR-1 on the portal instead."
+          ? `No invoices or credit notes in this ${periodWord}. File a nil GSTR-1 on the portal instead.`
           : `For return period ${data.period.fp!.slice(0, 2)}/${data.period.fp!.slice(2)}.`
+  const gstr3bHint = !data
+    ? ""
+    : !data.returnPeriod
+      ? notReturnHint
+      : data.placeholderGstin
+        ? "Add the real GSTIN before preparing GSTR-3B."
+        : !data.gstr3b
+          ? `No GSTR-3B is due for this ${periodWord}.`
+          : data.gstr3b.nil
+            ? `No sales and no input tax credit in this ${periodWord}: you can file a nil GSTR-3B instead, on the portal or by SMS to 14409.`
+            : `For return period ${data.period.fp!.slice(0, 2)}/${data.period.fp!.slice(2)}.`
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Records" description="Tax invoices and the GSTR-1 file for each quarter, for your records and for filing." />
+      <AdminPageHeader title="Records" description="Tax invoices, and the GSTR-1 and GSTR-3B files for each return period, for your records and for filing." />
 
       {error && <Alert onDismiss={() => setError(null)}>{error}</Alert>}
       {flash && (
@@ -263,7 +334,7 @@ export default function RecordsClient() {
         <div className="flex flex-col gap-4 sm:flex-row">
           <label className="flex flex-col gap-1.5 font-jost text-sm font-medium">
             Financial year
-            <select className={input} value={fy} onChange={(e) => setFy(Number(e.target.value))} disabled={busy !== null}>
+            <select className={input} value={fy} onChange={(e) => changeFy(Number(e.target.value))} disabled={busy !== null}>
               {(data?.years ?? [fy]).map((y) => (
                 <option key={y} value={y}>
                   FY {fyLabel(y)}
@@ -272,14 +343,13 @@ export default function RecordsClient() {
             </select>
           </label>
           <label className="flex flex-col gap-1.5 font-jost text-sm font-medium">
-            Quarter
+            Period
             <select className={input} value={q} onChange={(e) => setQ(e.target.value)} disabled={busy !== null}>
-              {([1, 2, 3, 4] as Quarter[]).map((n) => (
-                <option key={n} value={n}>
-                  Q{n} ({QUARTER_MONTHS[n]})
+              {choices.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
-              <option value="all">Whole year</option>
             </select>
           </label>
         </div>
@@ -345,7 +415,7 @@ export default function RecordsClient() {
               <FolderArchive className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Invoices (ZIP)
             </div>
             <p className="font-jost text-sm text-black/60">
-              Every tax invoice, credit note and job work challan in the period as a PDF, their registers and the purchase register as spreadsheets (CSV), the ITC-04 workbook and, for a quarter, the GSTR-1 file in JSON and Excel.
+              Every tax invoice, credit note and job work challan in the period as a PDF, their registers and the purchase register as spreadsheets (CSV), the ITC-04 workbook and, for a return period, the GSTR-1 file in JSON and Excel and the GSTR-3B file.
             </p>
             <button
               type="button"
@@ -365,7 +435,7 @@ export default function RecordsClient() {
               <FileJson className="h-4 w-4" strokeWidth={1.75} aria-hidden /> GSTR-1 file
             </div>
             <p className="font-jost text-sm text-black/60">
-              The quarter&apos;s sales and credit notes, filled in for upload on the GST portal: B2B, B2C large, B2C small, credit notes, HSN summary and documents issued.
+              The return period&apos;s sales and credit notes, filled in for upload on the GST portal: B2B, B2C large, B2C small, credit notes, HSN summary and documents issued.
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btn.secondary} onClick={downloadGstr1} disabled={!data?.gstr1 || loading || busy !== null}>
@@ -381,6 +451,40 @@ export default function RecordsClient() {
               The Excel copy has the same figures, one sheet per GSTR-1 table, laid out like the GST Offline Tool workbook. Upload the JSON on the portal.
             </p>
             {gstr1Hint && !loading && <p className="font-jost text-xs text-black/50">{gstr1Hint}</p>}
+          </div>
+          <div className="space-y-3 md:col-span-2 md:border-t md:border-black/10 md:pt-6">
+            <div className="flex items-center gap-2 font-jost text-sm font-semibold">
+              <FileJson className="h-4 w-4" strokeWidth={1.75} aria-hidden /> GSTR-3B file
+            </div>
+            <p className="font-jost text-sm text-black/60">
+              The summary return for the same period, filled in for upload on the GST portal: table 3.1 (a) sales and tax, table 3.2 sales to unregistered buyers in other states, and table 4 input tax credit as worked out on the GST returns page.
+            </p>
+            {data?.gstr3b && !loading && (
+              <dl className="grid grid-cols-2 gap-4 font-jost text-sm sm:grid-cols-4">
+                {[
+                  ["3.1 (a) Taxable value", formatRupeesExact(data.gstr3b.taxableValue)],
+                  ["3.1 (a) Tax", formatRupeesExact(sumHeads(data.gstr3b.tax))],
+                  ["3.2 States", String(data.gstr3b.interStates)],
+                  ["4 Input tax credit", formatRupeesExact(sumHeads(data.gstr3b.itc))],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-xs uppercase tracking-[0.12em] text-black/50">{k}</dt>
+                    <dd className="mt-1 font-semibold tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {data?.gstr3b && !loading && (
+              <p className="font-jost text-xs text-black/50">
+                {ITC_FROM[data.gstr3b.itcSource]} To change it, use Save input tax credit on the GST returns page, then download again.
+                {data.gstr3b.filed ? " This GSTR-3B is marked filed." : ""}
+              </p>
+            )}
+            <button type="button" className={btn.secondary} onClick={downloadGstr3b} disabled={!data?.gstr3b || loading || busy !== null}>
+              <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              {busy === "gstr3b" ? "Saving…" : "JSON (for upload)"}
+            </button>
+            {gstr3bHint && !loading && <p className="font-jost text-xs text-black/50">{gstr3bHint}</p>}
           </div>
           <div className="space-y-3 md:col-span-2 md:border-t md:border-black/10 md:pt-6">
             <div className="flex items-center gap-2 font-jost text-sm font-semibold">
@@ -405,7 +509,7 @@ export default function RecordsClient() {
         <ol className="list-decimal space-y-2 pl-5 font-jost text-sm text-black/75">
           <li>Install Google Drive for desktop once and sign in. It adds a Google Drive folder to this computer that stays in step with Drive.</li>
           <li>Make a folder there called Tax records, with one folder per financial year.</li>
-          <li>After each quarter ends, download the invoices and save the ZIP into that year&apos;s folder. One copy is on this computer and Drive keeps the other.</li>
+          <li>After each return period ends (each month while returns are monthly, each quarter under QRMP), download the invoices and save the ZIP into that year&apos;s folder. One copy is on this computer and Drive keeps the other.</li>
           <li>
             Keep each year&apos;s records for at least six years after the due date of its annual return.
             {data && ` For FY ${fyLabel(data.period.fyStart)} that is until 31 December ${data.period.fyStart + 7}.`}
@@ -415,13 +519,26 @@ export default function RecordsClient() {
 
       <Card title="Filing GSTR-1 with this file">
         <ol className="list-decimal space-y-2 pl-5 font-jost text-sm text-black/75">
-          <li>After the quarter ends, download the GSTR-1 file for it.</li>
-          <li>On gst.gov.in, sign in and open Returns Dashboard. Choose the financial year and the quarter, then GSTR-1.</li>
+          <li>After the return period ends, download the GSTR-1 file for it.</li>
+          <li>On gst.gov.in, sign in and open Returns Dashboard. Choose the financial year, the quarter and, for a monthly return, the month, then GSTR-1.</li>
           <li>Choose Prepare Offline, then Upload, and select the file. Wait until the status shows it was processed.</li>
           <li>Choose Prepare Online and check every table against the summary above. Add anything the site does not record, such as sales made outside the site, and anything the notes above ask you to enter by hand.</li>
           <li>Generate the summary, check it again, and file with EVC (the OTP sent to your registered mobile).</li>
         </ol>
         <p className="mt-4 font-jost text-xs text-black/50">The file follows the format the GST portal accepts for upload. The portal checks every entry, so read any error it shows and correct the order before uploading again.</p>
+      </Card>
+
+      <Card title="Filing GSTR-3B with this file">
+        <ol className="list-decimal space-y-2 pl-5 font-jost text-sm text-black/75">
+          <li>File GSTR-1 for the period first. The portal does not accept GSTR-3B until GSTR-1 is filed, and it fills tables 3.1 and 3.2 from it.</li>
+          <li>If you have uploaded GSTR-2B on the Purchases page, check the input tax credit on the GST returns page, then download the GSTR-3B file.</li>
+          <li>On the Returns Dashboard choose the same period, then in the GSTR-3B tile choose Prepare Offline, Upload, and select the file. Wait until the Error Report column shows NA.</li>
+          <li>Choose Prepare Online. Check tables 3.1, 3.2 and 4 against the GST returns page and save.</li>
+          <li>Proceed to payment, pay any cash shown by challan, offset the liability and file with EVC. Record the ARN on the GST returns page.</li>
+        </ol>
+        <p className="mt-4 font-jost text-xs text-black/50">
+          Tables 3.1 and 3.2 are locked to what was filed in GSTR-1, so the portal keeps its own figures there. If they differ from the file, the GSTR-1 had different figures: correct it through GSTR-1A before filing GSTR-3B. The portal also fills table 4 from GSTR-2B; the file puts in the credit from your matched bills, which you can check against it.
+        </p>
       </Card>
     </div>
   )

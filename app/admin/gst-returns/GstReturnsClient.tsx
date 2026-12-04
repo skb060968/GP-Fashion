@@ -43,7 +43,7 @@ type Details =
   | { kind: "GSTR1"; sales: Sales; nil: boolean }
   | {
       kind: "GSTR3B"; sales: Sales; itc: Heads; itcSource: ItcSource; suggested: Heads; registerBills: number; gstr2bLoaded: boolean
-      setOff: SetOff; cash: Heads; paidMonthly: Heads; balance: Heads; excess: Heads; nil: boolean
+      carried: Heads; setOff: SetOff; cash: Heads; paidMonthly: Heads; balance: Heads; excess: Heads; nil: boolean
     }
   | { kind: "ITC04"; sent: number; received: number }
   | { kind: "GSTR9"; sales: Sales }
@@ -56,6 +56,7 @@ type Row = {
   period: string
   label: string
   quarter: number | null
+  scheme: "monthly" | "qrmp"
   from: string
   to: string
   activeFrom: string
@@ -69,7 +70,15 @@ type Row = {
   details: Details
 }
 
-type Data = { fyStart: number; years: number[]; registeredOn: string; gstin: string; stateCode: string; annualReturnOptional: boolean; returns: Row[] }
+type Data = { fyStart: number; years: number[]; registeredOn: string; qrmpFrom: string | null; gstin: string; stateCode: string; annualReturnOptional: boolean; returns: Row[] }
+
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", month: "long", year: "numeric" })
+
+function schemeText(d: Data) {
+  if (!d.qrmpFrom || d.qrmpFrom <= d.registeredOn) return "quarterly returns with monthly tax payment (QRMP)"
+  const lastMonthly = new Date(new Date(d.qrmpFrom).getTime() - 1).toISOString()
+  return `monthly returns to ${monthYear(lastMonthly)}, then quarterly with monthly tax payment (QRMP) from ${monthYear(d.qrmpFrom)}`
+}
 
 const ZERO: Heads = { igst: 0, cgst: 0, sgst: 0 }
 const total = (h: Heads) => h.igst + h.cgst + h.sgst
@@ -166,7 +175,7 @@ const headsPaise = (t: Record<string, string>): Heads => ({ igst: toPaise(t.igst
 function live(d: Details, itc: Record<string, string> | undefined) {
   if (d.kind !== "PMT06" && d.kind !== "GSTR3B") return null
   const credit = itc ? headsPaise(itc) : d.itc
-  const so = setOff(d.setOff.liability, d.kind === "PMT06" ? addHeads(credit, d.carried) : credit)
+  const so = setOff(d.setOff.liability, addHeads(credit, d.carried))
   const cash = roundRupees(so.cash)
   const paidMonthly = d.kind === "GSTR3B" ? d.paidMonthly : { igst: 0, cgst: 0, sgst: 0 }
   return {
@@ -229,8 +238,9 @@ const STEPS: Record<Details["kind"], string[]> = {
     "Record the ARN here.",
   ],
   GSTR3B: [
-    "File GSTR-1 for the quarter first: its figures fill GSTR-3B on the portal.",
-    "On the Returns Dashboard choose the quarter, then GSTR-3B. Check tables 3.1 and 3.2 against this page and enter the input tax credit in table 4 from GSTR-2B.",
+    "File GSTR-1 for the quarter first: its figures fill tables 3.1 and 3.2 of GSTR-3B on the portal.",
+    "Download the GSTR-3B file for the quarter from Records. On the Returns Dashboard choose the quarter, then in the GSTR-3B tile Prepare Offline, Upload, and select the file.",
+    "Choose Prepare Online and check tables 3.1, 3.2 and 4 against this page.",
     "Proceed to payment. The PMT-06 amounts are in the cash ledger; pay any balance shown here by challan, then offset the liability.",
     "File with EVC and record the ARN here.",
   ],
@@ -244,6 +254,24 @@ const STEPS: Record<Details["kind"], string[]> = {
     "Check the figures filled in from GSTR-1 and GSTR-3B against the year totals here and file with EVC.",
   ],
 }
+
+const MONTHLY_STEPS: Partial<Record<Details["kind"], string[]>> = {
+  GSTR1: [
+    "Download the GSTR-1 file for the month from Records (or file a nil return if there were no sales).",
+    "On the Returns Dashboard choose the financial year, the quarter and the month, then GSTR-1, Prepare Offline, Upload, and select the file.",
+    "Check the tables under Prepare Online, generate the summary and file with EVC (OTP to the registered mobile).",
+    "Record the ARN here.",
+  ],
+  GSTR3B: [
+    "File GSTR-1 for the month first: its figures fill tables 3.1 and 3.2 of GSTR-3B on the portal.",
+    "Download the GSTR-3B file for the month from Records. On the Returns Dashboard choose the month, then in the GSTR-3B tile Prepare Offline, Upload, and select the file.",
+    "Choose Prepare Online and check tables 3.1, 3.2 and 4 against this page.",
+    "Proceed to payment, pay the cash shown here by challan and offset the liability.",
+    "File with EVC and record the ARN here.",
+  ],
+}
+
+const stepsFor = (r: Row) => (r.scheme === "monthly" ? MONTHLY_STEPS[r.kind] : undefined) ?? STEPS[r.kind]
 
 export default function GstReturnsClient() {
   const [fy, setFy] = useState<number | null>(null)
@@ -309,7 +337,7 @@ export default function GstReturnsClient() {
     <div className="space-y-6">
       <AdminPageHeader
         title="GST returns"
-        description={data ? `GSTIN ${data.gstin} · quarterly returns with monthly tax payment (QRMP) · registered ${day(data.registeredOn)}` : "Returns and tax payments due, and a record of each filing."}
+        description={data ? `GSTIN ${data.gstin} · ${schemeText(data)} · registered ${day(data.registeredOn)}` : "Returns and tax payments due, and a record of each filing."}
         actions={
           data && data.years.length > 1 ? (
             <select className={input} value={fy ?? ""} onChange={(e) => load(Number(e.target.value))} aria-label="Financial year">
@@ -439,6 +467,7 @@ function Worksheet({
   const filed = r.status === "filed"
   const periodOver = r.status !== "open"
   const now = live(d, filed ? undefined : itc)
+  const word = r.scheme === "monthly" ? "month" : "quarter"
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
@@ -484,7 +513,7 @@ function Worksheet({
         <HeadsTable>
           <HeadsRow name="Tax on sales" value={liability} />
           <HeadsInput name="Input tax credit (from GSTR-2B)" value={itc} onChange={setItc} disabled={filed} />
-          {total(d.carried) > 0 && <HeadsRow name="Credit carried from last month" value={d.carried} />}
+          {total(d.carried) > 0 && <HeadsRow name="Credit brought forward" value={d.carried} />}
           <HeadsRow name="Paid from credit" value={now.setOff.creditUsed} />
           <HeadsRow name="Pay in cash (PMT-06)" value={now.cash} strong />
         </HeadsTable>
@@ -516,7 +545,7 @@ function Worksheet({
       <>
         <SalesSummary s={d.sales} />
         {d.nil ? (
-          <p className="text-black/70">No invoices or credit notes in the quarter: file a nil GSTR-1, on the portal or by SMS to 14409 from the registered mobile.</p>
+          <p className="text-black/70">No invoices or credit notes in the {word}: file a nil GSTR-1, on the portal or by SMS to 14409 from the registered mobile.</p>
         ) : (
           r.link && (
             <Link href={r.link} className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
@@ -526,7 +555,7 @@ function Worksheet({
         )}
         {changed}
         {actions}
-        <Steps items={STEPS.GSTR1} />
+        <Steps items={stepsFor(r)} />
       </>
     )
   }
@@ -571,22 +600,37 @@ function Worksheet({
           <div className="mt-2">
             <HeadsTable>
               <HeadsRow name="Tax payable" value={d.setOff.liability} />
-              <HeadsInput name="Input tax credit for the quarter (from GSTR-2B)" value={itc} onChange={setItc} disabled={filed} />
+              <HeadsInput name={`Input tax credit for the ${word} (from GSTR-2B)`} value={itc} onChange={setItc} disabled={filed} />
+              {total(d.carried) > 0 && <HeadsRow name="Credit brought forward" value={d.carried} />}
               <HeadsRow name="Paid from credit" value={now.setOff.creditUsed} />
-              <HeadsRow name="Cash needed" value={now.cash} />
-              <HeadsRow name="Already paid with PMT-06" value={d.paidMonthly} />
-              <HeadsRow name="Pay now with GSTR-3B" value={now.balance} strong />
+              {r.scheme === "qrmp" ? (
+                <>
+                  <HeadsRow name="Cash needed" value={now.cash} />
+                  <HeadsRow name="Already paid with PMT-06" value={d.paidMonthly} />
+                  <HeadsRow name="Pay now with GSTR-3B" value={now.balance} strong />
+                </>
+              ) : (
+                <HeadsRow name="Pay in cash with GSTR-3B" value={now.balance} strong />
+              )}
             </HeadsTable>
           </div>
           <ItcSourceNote d={d} filed={filed} onReset={onResetItc} busy={busy} />
+          {total(now.setOff.creditLeft) > 0 && (
+            <p className="mt-2 text-xs text-black/55">{formatRupeesExact(total(now.setOff.creditLeft))} of credit is left over. It stays in the electronic credit ledger and is brought forward to the next return.</p>
+          )}
           {total(now.excess) > 0 && (
             <p className="mt-2 text-xs text-black/55">{formatRupeesExact(total(now.excess))} paid with PMT-06 is more than needed. It stays in the electronic cash ledger for the next quarter.</p>
           )}
         </div>
-        {d.nil && total(now.credit) === 0 && <p className="text-black/70">No sales and no input tax credit in the quarter: file a nil GSTR-3B, on the portal or by SMS to 14409 from the registered mobile.</p>}
+        {r.link && (
+          <Link href={r.link} className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
+            Download the GSTR-3B file in Records <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
+        {d.nil && total(now.credit) === 0 && <p className="text-black/70">No sales and no input tax credit in the {word}: file a nil GSTR-3B, on the portal or by SMS to 14409 from the registered mobile.</p>}
         {changed}
         {actions}
-        <Steps items={STEPS.GSTR3B} />
+        <Steps items={stepsFor(r)} />
       </>
     )
   }

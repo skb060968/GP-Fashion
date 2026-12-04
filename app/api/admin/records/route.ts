@@ -8,7 +8,9 @@ import { buildGstr1, creditNoteRegisterCsv, invoiceRegisterCsv, recordWarnings, 
 import { loadSalesRecords } from "@/lib/gst/recordsData"
 import { purchasesForRecords } from "@/lib/services/purchaseService"
 import { purchaseRegisterCsv } from "@/lib/purchases/register"
-import { currentFyStart, previousQuarter, recordPeriod, type Quarter } from "@/lib/gst/period"
+import { choicePeriod, currentFyStart, isReturnPeriod, previousQuarter } from "@/lib/gst/period"
+import { buildGstr3b } from "@/lib/gst/gstr3b"
+import { gstReturns, qrmpFrom } from "@/lib/services/gstReturnsService"
 import { challanFileName, challanSlug, parsePieces } from "@/lib/jobwork/challan"
 import { challanRegisterCsv, challanWarnings, itc04Sheets, sortChallans, type RecordChallan } from "@/lib/jobwork/records"
 
@@ -24,10 +26,11 @@ export async function GET(req: NextRequest) {
     if (!Number.isInteger(fy) || fy < 2017 || fy > nowFy) {
       return NextResponse.json({ error: "Choose a financial year from the list" }, { status: 400 })
     }
-    if (!["1", "2", "3", "4", "all"].includes(q)) {
-      return NextResponse.json({ error: "Choose a quarter from the list" }, { status: 400 })
+    const period = choicePeriod(fy, q)
+    if (!period) {
+      return NextResponse.json({ error: "Choose a period from the list" }, { status: 400 })
     }
-    const period = recordPeriod(fy, q === "all" ? null : (Number(q) as Quarter))
+    const returnPeriod = isReturnPeriod(period, qrmpFrom())
 
     const inPeriod = { gte: period.from, lt: period.to }
     const [{ invoices, creditNotes }, purchases, earliest, challanRows, openChallans] = await Promise.all([
@@ -74,7 +77,12 @@ export async function GET(req: NextRequest) {
     const receivedInPeriod = challans.filter((c) => within(c.receivedAt))
 
     const placeholder = gstinIsPlaceholder()
-    const gstr1 = period.fp && !placeholder ? buildGstr1(invoices, period, business.gstin, business.stateCode, creditNotes) : null
+    const gstr1 = returnPeriod && period.fp && !placeholder ? buildGstr1(invoices, period, business.gstin, business.stateCode, creditNotes) : null
+    const gstr3bRow = returnPeriod && period.fp && !placeholder
+      ? (await gstReturns(fy)).returns.find((r) => r.kind === "GSTR3B" && r.period === (period.month ?? `${fy}-Q${period.quarter}`))
+      : undefined
+    const d3b = gstr3bRow?.details.kind === "GSTR3B" ? gstr3bRow.details : null
+    const gstr3b = d3b && period.fp ? buildGstr3b({ taxableValue: d3b.sales.taxableValue, tax: d3b.sales.tax, interState: d3b.sales.interState, itc: d3b.itc }, business.gstin, period.fp) : null
     const firstFy = Math.min(earliest?.invoiceDate ? currentFyStart(earliest.invoiceDate) : nowFy, previousQuarter().fyStart)
 
     return NextResponse.json(
@@ -85,7 +93,20 @@ export async function GET(req: NextRequest) {
         gstin: business.gstin,
         placeholderGstin: placeholder,
         summary: summarise(invoices, business.stateCode, creditNotes),
-        warnings: [...recordWarnings(invoices, business.gstin, creditNotes), ...(gstr1?.warnings ?? []), ...challanWarnings(openChallans)],
+        warnings: [...recordWarnings(invoices, business.gstin, creditNotes), ...(gstr1?.warnings ?? []), ...(gstr3b?.warnings ?? []), ...challanWarnings(openChallans)],
+        returnPeriod,
+        gstr3b: gstr3b && d3b
+          ? {
+              json: gstr3b.json,
+              taxableValue: d3b.sales.taxableValue,
+              tax: d3b.sales.tax,
+              interStates: d3b.sales.interState.length,
+              itc: d3b.itc,
+              itcSource: d3b.itcSource,
+              nil: d3b.nil,
+              filed: gstr3bRow?.status === "filed",
+            }
+          : null,
         challans: sentInPeriod.map((c) => ({ number: c.number, url: `/api/admin/challans/${challanSlug(c.number)}`, fileName: `${challanFileName(c.number)}.pdf` })),
         challanSummary: {
           sent: sentInPeriod.filter((c) => !c.cancelledAt).length,

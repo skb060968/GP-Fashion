@@ -43,6 +43,31 @@ describe("return calendar", () => {
     expect(next.filter((s) => s.kind === "GSTR3B")).toHaveLength(4)
     expect(next.find((s) => s.kind === "GSTR3B" && s.period === "2027-Q1")!.label).toBe("Q1, April to June 2027")
   })
+  it("files monthly until QRMP starts, then quarterly with PMT-06", () => {
+    const qrmp = registrationDate("2027-01-01")
+    const mixed = returnCalendar(2026, reg, "07", qrmp)
+    expect(mixed.map((s) => `${s.kind} ${s.period} ${ist(s.due)} ${s.scheme}`)).toEqual([
+      "GSTR1 2026-11 2026-12-11 monthly",
+      "GSTR3B 2026-11 2026-12-20 monthly",
+      "GSTR1 2026-12 2027-01-11 monthly",
+      "GSTR3B 2026-12 2027-01-20 monthly",
+      "IFF 2027-01 2027-02-13 qrmp",
+      "PMT06 2027-01 2027-02-25 qrmp",
+      "IFF 2027-02 2027-03-13 qrmp",
+      "PMT06 2027-02 2027-03-25 qrmp",
+      "GSTR1 2026-Q4 2027-04-13 qrmp",
+      "GSTR3B 2026-Q4 2027-04-24 qrmp",
+      "ITC04 2026 2027-04-25 qrmp",
+      "GSTR9 2026 2027-12-31 qrmp",
+    ])
+    expect(mixed.find((s) => s.period === "2026-11")!.label).toBe("November 2026")
+    expect(fyOfPeriod("GSTR3B", "2026-12")).toBe(2026)
+    expect(fyOfPeriod("GSTR1", "2027-02")).toBe(2026)
+    expect(findSlot("GSTR3B", "2026-11", reg, "07", qrmp)?.scheme).toBe("monthly")
+    expect(findSlot("GSTR3B", "2026-Q3", reg, "07", qrmp)).toBeNull()
+    expect(findSlot("GSTR1", "2027-01", reg, "07", qrmp)).toBeNull()
+    expect(findSlot("PMT06", "2026-11", reg, "07", qrmp)).toBeNull()
+  })
   it("is empty for a year before registration", () => {
     expect(returnCalendar(2025, reg, "07")).toEqual([])
   })

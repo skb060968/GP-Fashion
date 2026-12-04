@@ -1,5 +1,5 @@
 import { GSTIN_PATTERN, type RecordCreditNote, type RecordInvoice } from "./gstr1"
-import { IST_OFFSET_MS, QUARTER_MONTHS, fyLabel, type Quarter } from "./period"
+import { IST_OFFSET_MS, QUARTER_MONTHS, fyLabel, quarterIsQrmp, type Quarter } from "./period"
 import { zeroHeads, type Heads } from "./taxHeads"
 
 export const RETURN_KINDS = ["PMT06", "IFF", "GSTR1", "GSTR3B", "ITC04", "GSTR9"] as const
@@ -36,12 +36,18 @@ const GSTR3B_22ND = new Set(["22", "23", "24", "25", "26", "27", "29", "30", "31
 
 export const gstr3bDueDay = (stateCode: string) => (GSTR3B_22ND.has(stateCode) ? 22 : 24)
 
+export type FilingScheme = "monthly" | "qrmp"
+
+export const GSTR1_MONTHLY_DUE_DAY = 11
+export const GSTR3B_MONTHLY_DUE_DAY = 20
+
 export type ReturnSlot = {
   kind: ReturnKind
   period: string
   label: string
   fyStart: number
   quarter: Quarter | null
+  scheme: FilingScheme
   monthInQuarter: 0 | 1 | null
   from: Date
   to: Date
@@ -56,27 +62,37 @@ function quarterMonths(fyStart: number, q: Quarter) {
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
-export function returnCalendar(fyStart: number, registeredOn: Date, stateCode: string): ReturnSlot[] {
+export function returnCalendar(fyStart: number, registeredOn: Date, stateCode: string, qrmpFrom?: Date | null): ReturnSlot[] {
   const slots: ReturnSlot[] = []
   for (const q of [1, 2, 3, 4] as Quarter[]) {
     const months = quarterMonths(fyStart, q)
+    if (!quarterIsQrmp(fyStart, q, qrmpFrom)) {
+      for (const { year, month } of months) {
+        const from = istDay(year, month, 1), to = istDay(year, month + 1, 1)
+        if (to <= registeredOn) continue
+        const base = { period: `${year}-${pad(month + 1)}`, label: `${MONTHS[month]} ${year}`, fyStart, quarter: q, scheme: "monthly" as const, monthInQuarter: null, from, to }
+        slots.push({ ...base, kind: "GSTR1", due: istDay(year, month + 1, GSTR1_MONTHLY_DUE_DAY) })
+        slots.push({ ...base, kind: "GSTR3B", due: istDay(year, month + 1, GSTR3B_MONTHLY_DUE_DAY) })
+      }
+      continue
+    }
     months.slice(0, 2).forEach(({ year, month }, i) => {
       const from = istDay(year, month, 1), to = istDay(year, month + 1, 1)
       if (to <= registeredOn) return
-      const base = { period: `${year}-${pad(month + 1)}`, label: `${MONTHS[month]} ${year}`, fyStart, quarter: q, monthInQuarter: i as 0 | 1, from, to }
+      const base = { period: `${year}-${pad(month + 1)}`, label: `${MONTHS[month]} ${year}`, fyStart, quarter: q, scheme: "qrmp" as const, monthInQuarter: i as 0 | 1, from, to }
       slots.push({ ...base, kind: "PMT06", due: istDay(year, month + 1, 25) })
       slots.push({ ...base, kind: "IFF", due: istDay(year, month + 1, 13) })
     })
     const last = months[2]
     const from = istDay(months[0].year, months[0].month, 1), to = istDay(last.year, last.month + 1, 1)
     if (to <= registeredOn) continue
-    const base = { period: `${fyStart}-Q${q}`, label: `Q${q}, ${QUARTER_MONTHS[q]} ${last.year}`, fyStart, quarter: q, monthInQuarter: null, from, to }
+    const base = { period: `${fyStart}-Q${q}`, label: `Q${q}, ${QUARTER_MONTHS[q]} ${last.year}`, fyStart, quarter: q, scheme: "qrmp" as const, monthInQuarter: null, from, to }
     slots.push({ ...base, kind: "GSTR1", due: istDay(last.year, last.month + 1, 13) })
     slots.push({ ...base, kind: "GSTR3B", due: istDay(last.year, last.month + 1, gstr3bDueDay(stateCode)) })
   }
   const fyFrom = istDay(fyStart, 3, 1), fyTo = istDay(fyStart + 1, 3, 1)
   if (fyTo > registeredOn) {
-    const base = { period: String(fyStart), label: `FY ${fyLabel(fyStart)}`, fyStart, quarter: null, monthInQuarter: null, from: fyFrom, to: fyTo }
+    const base = { period: String(fyStart), label: `FY ${fyLabel(fyStart)}`, fyStart, quarter: null, scheme: quarterIsQrmp(fyStart, 4, qrmpFrom) ? ("qrmp" as const) : ("monthly" as const), monthInQuarter: null, from: fyFrom, to: fyTo }
     slots.push({ ...base, kind: "ITC04", due: istDay(fyStart + 1, 3, 25) })
     slots.push({ ...base, kind: "GSTR9", due: istDay(fyStart + 1, 11, 31) })
   }
@@ -91,16 +107,18 @@ export function fyOfPeriod(kind: ReturnKind, period: string): number | null {
     return month >= 4 ? Number(m[1]) : Number(m[1]) - 1
   }
   if (kind === "GSTR1" || kind === "GSTR3B") {
-    const m = /^(\d{4})-Q([1-4])$/.exec(period)
-    return m ? Number(m[1]) : null
+    const q = /^(\d{4})-Q([1-4])$/.exec(period)
+    if (q) return Number(q[1])
+    const m = /^(\d{4})-(\d{2})$/.exec(period)
+    return m ? (Number(m[2]) >= 4 ? Number(m[1]) : Number(m[1]) - 1) : null
   }
   return /^\d{4}$/.test(period) ? Number(period) : null
 }
 
-export function findSlot(kind: ReturnKind, period: string, registeredOn: Date, stateCode: string): ReturnSlot | null {
+export function findSlot(kind: ReturnKind, period: string, registeredOn: Date, stateCode: string, qrmpFrom?: Date | null): ReturnSlot | null {
   const fy = fyOfPeriod(kind, period)
   if (fy === null) return null
-  return returnCalendar(fy, registeredOn, stateCode).find((s) => s.kind === kind && s.period === period) ?? null
+  return returnCalendar(fy, registeredOn, stateCode, qrmpFrom).find((s) => s.kind === kind && s.period === period) ?? null
 }
 
 export * from "./taxHeads"

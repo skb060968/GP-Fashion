@@ -451,7 +451,7 @@ export const adminHelpTopics: HelpTopic[] = [
             "Credit notes have their own series for each financial year: CN/26-27/001, CN/26-27/002 and so on.",
             "The credit note takes the share of the discount and the GST of each item from the invoice. CGST and SGST, or IGST, follow the place of supply of the invoice.",
             "The customer's refund email links to the credit note, and it is listed in their account and on the admin order page.",
-            "A credit note is reported in the GSTR-1 of the quarter it is issued in, which can be later than the invoice.",
+            "A credit note is reported in the GSTR-1 of the return period it is issued in, which can be later than the invoice.",
           ] },
           { type: "note", tone: "warning", text: "GST allows a credit note until 30 November after the end of the financial year of the invoice. After that date Mark refunded records the refund without a credit note, and the GST already paid on the invoice is not reduced." },
           { type: "note", tone: "info", text: "Exchanges for the same item at the same price do not need a credit note. A refund that is not a return of goods (a price adjustment, for example) is not handled by the site; ask your CA." },
@@ -461,9 +461,9 @@ export const adminHelpTopics: HelpTopic[] = [
   },
   {
     id: "tax-records",
-    title: "Tax records and GSTR-1",
-    summary: "Downloading each quarter's invoices for safe keeping, and preparing the GSTR-1 file for the GST portal.",
-    keywords: ["records", "gstr-1", "gstr1", "return", "quarter", "zip", "google drive", "backup", "retention", "json", "offline"],
+    title: "Tax records, GSTR-1 and GSTR-3B files",
+    summary: "Downloading each return period's invoices for safe keeping, and preparing the GSTR-1 and GSTR-3B files for the GST portal.",
+    keywords: ["records", "gstr-1", "gstr1", "gstr-3b", "gstr3b", "return", "month", "quarter", "zip", "google drive", "backup", "retention", "json", "offline"],
     sections: [
       {
         title: "How long to keep records",
@@ -473,13 +473,15 @@ export const adminHelpTopics: HelpTopic[] = [
         ],
       },
       {
-        title: "Every quarter",
+        title: "Every return period",
         blocks: [
+          { type: "text", text: "Returns were monthly from registration to December 2026, because the QRMP choice for October to December had closed before the GST number was issued. From January 2027 they are quarterly under QRMP. Records lists the months for the monthly quarters and the quarter for QRMP quarters." },
           { type: "steps", items: [
-            "After the quarter ends, open Admin > Records and choose the financial year and the quarter.",
+            "After the month (or the QRMP quarter) ends, open Admin > Records and choose the financial year and the period.",
             "Read the summary and any notes under it.",
-            "Choose Download invoices. In Chrome or Edge a save window opens: pick the year's folder inside the Google Drive folder on this computer. The ZIP holds every invoice, credit note and job work challan PDF, their registers (CSV), the ITC-04 workbook and the GSTR-1 file.",
+            "Choose Download invoices. In Chrome or Edge a save window opens: pick the year's folder inside the Google Drive folder on this computer. The ZIP holds every invoice, credit note and job work challan PDF, their registers (CSV), the ITC-04 workbook, and the GSTR-1 and GSTR-3B files.",
             "Under GSTR-1 file choose JSON (for upload) and upload it on the GST portal (below). Excel gives the same figures as a workbook with one sheet per table (b2b, b2cl, b2cs, cdnr, cdnur, hsn(b2b), hsn(b2c), docs), laid out like the GST Offline Tool workbook, for checking or for your CA.",
+            "After GSTR-1 is filed, download the GSTR-3B file and upload it under GSTR-3B (below).",
           ] },
           { type: "note", tone: "info", text: "Install Google Drive for desktop once. It keeps a Google Drive folder on the computer in step with Drive, so one save gives a copy in both places. The website itself has no access to Google Drive." },
         ],
@@ -488,7 +490,7 @@ export const adminHelpTopics: HelpTopic[] = [
         title: "Filing GSTR-1",
         blocks: [
           { type: "steps", items: [
-            "On gst.gov.in open Returns Dashboard, choose the financial year and the quarter, then GSTR-1.",
+            "On gst.gov.in open Returns Dashboard, choose the financial year, the quarter and, for a monthly return, the month, then GSTR-1.",
             "Choose Prepare Offline, Upload, and select the file. Wait until it shows as processed.",
             "Choose Prepare Online and check each table against the Records summary.",
             "Add anything the site does not record, such as sales made outside the site, and anything the Records notes ask you to enter by hand.",
@@ -503,7 +505,27 @@ export const adminHelpTopics: HelpTopic[] = [
             ["Documents issued (13)", "First and last invoice number, and first and last credit note number, of the quarter"],
           ] },
           { type: "note", tone: "info", text: "Credit notes against B2C small invoices are taken off the B2C small total of their state and rate. If a quarter's credit notes for a state come to more than its sales there, that row would be negative, which the portal does not take; Records then leaves it out and says so, and you enter the reduction on the portal by hand." },
-          { type: "note", tone: "info", text: "With no invoices or credit notes in a quarter there is no file to upload; file a nil GSTR-1 on the portal instead." },
+          { type: "note", tone: "info", text: "With no invoices or credit notes in a period there is no file to upload; file a nil GSTR-1 on the portal instead." },
+        ],
+      },
+      {
+        title: "Filing GSTR-3B",
+        blocks: [
+          { type: "steps", items: [
+            "File GSTR-1 for the period first. The portal accepts GSTR-3B only after it, and fills tables 3.1 and 3.2 from it.",
+            "Check the input tax credit on Admin > GST returns (after uploading GSTR-2B on the Purchases page) and save it if you changed it.",
+            "In Admin > Records, under GSTR-3B file, choose JSON (for upload).",
+            "On the Returns Dashboard choose the same period. In the GSTR-3B tile choose Prepare Offline, Upload, and select the file. Wait until the Error Report column shows NA.",
+            "Choose Prepare Online, check tables 3.1, 3.2 and 4 against the GST returns page, and save.",
+            "Proceed to payment, pay any cash shown by challan, offset the liability and file with EVC. Record the ARN on the GST returns page.",
+          ] },
+          { type: "table", headers: ["Table", "What the file puts in it"], rows: [
+            ["3.1 (a)", "Taxable value and tax of the period's invoices, less credit notes"],
+            ["3.2", "Sales to unregistered buyers in other states, by state"],
+            ["4 (A)(5) and 4 (C)", "Input tax credit as worked out on the GST returns page"],
+          ] },
+          { type: "note", tone: "info", text: "Tables 3.1 and 3.2 are locked on the portal to what was filed in GSTR-1. If the portal shows other figures there, GSTR-1 had different figures; correct them through GSTR-1A before filing GSTR-3B." },
+          { type: "note", tone: "info", text: "Credit left over after paying the tax stays in the electronic credit ledger. The GST returns page brings it forward to the next return." },
         ],
       },
     ],
@@ -553,18 +575,20 @@ export const adminHelpTopics: HelpTopic[] = [
   {
     id: "gst-returns",
     title: "GST returns and due dates",
-    summary: "What to file and pay each month, quarter and year under QRMP, worked out from the site's invoices, with a record of each filing.",
+    summary: "What to file and pay each month, quarter and year, monthly to December 2026 and under QRMP from January 2027, worked out from the site's invoices, with a record of each filing.",
     keywords: ["gst returns", "due date", "qrmp", "pmt-06", "pmt06", "gstr-3b", "gstr3b", "gstr-1", "iff", "gstr-9", "itc-04", "challan", "cin", "arn", "nil return", "input tax credit", "itc"],
     sections: [
       {
         title: "What is due",
         blocks: [
-          { type: "text", text: "The business files under QRMP: GSTR-1 and GSTR-3B every quarter, with tax paid each month by PMT-06 challan. Admin > GST returns lists every return and payment from the GST registration onward, with its due date and status." },
+          { type: "text", text: "From registration (19 November 2026) to December 2026 the returns are monthly: the QRMP choice for October to December closed on 31 October, before the GST number was issued. QRMP was chosen on the portal from January 2027: GSTR-1 and GSTR-3B every quarter, with tax paid each month by PMT-06 challan. Admin > GST returns lists every return and payment from the GST registration onward, with its due date and status." },
           { type: "table", headers: ["Return", "Period", "Due"], rows: [
-            ["PMT-06 tax payment", "First and second month of each quarter", "25th of the next month"],
+            ["GSTR-1 (monthly)", "November and December 2026", "11th of the next month"],
+            ["GSTR-3B (monthly)", "November and December 2026", "20th of the next month"],
+            ["PMT-06 tax payment", "First and second month of each QRMP quarter", "25th of the next month"],
             ["IFF (optional)", "First and second month, only when there are B2B invoices", "13th of the next month"],
-            ["GSTR-1", "Quarter", "13th of the month after the quarter"],
-            ["GSTR-3B", "Quarter", "24th of the month after the quarter (Delhi)"],
+            ["GSTR-1", "QRMP quarter", "13th of the month after the quarter"],
+            ["GSTR-3B", "QRMP quarter", "24th of the month after the quarter (Delhi)"],
             ["ITC-04", "Financial year", "25 April"],
             ["GSTR-9", "Financial year (optional up to ₹2 crore turnover)", "31 December"],
           ] },
@@ -576,11 +600,11 @@ export const adminHelpTopics: HelpTopic[] = [
         blocks: [
           { type: "steps", items: [
             "Open the return on Admin > GST returns. The figures come from the invoices and credit notes dated in the period.",
-            "For PMT-06 and GSTR-3B the input tax credit is filled in from the purchase register: for GSTR-3B from the bills that match the quarter's GSTR-2B once it is uploaded on the Purchases page. You can change it and choose Save input tax credit. The page sets the credit off against the tax in the order GST law requires and shows the cash to pay.",
+            "For PMT-06 and GSTR-3B the input tax credit is filled in from the purchase register: for GSTR-3B from the bills that match the period's GSTR-2B once it is uploaded on the Purchases page. You can change it and choose Save input tax credit. The page sets the credit, and any credit left from the last GSTR-3B, off against the tax in the order GST law requires and shows the cash to pay.",
             "File or pay on gst.gov.in as described under How to file on the return.",
             "Choose Mark filed (or Record payment for PMT-06) and enter the date and the ARN or CIN. GSTR-3B takes off the PMT-06 amounts already paid in the quarter.",
           ] },
-          { type: "note", tone: "info", text: "A month with no tax left after credit needs no PMT-06 challan. A quarter with no sales needs a nil GSTR-1 and a nil GSTR-3B, which can also be filed by SMS to 14409 from the registered mobile." },
+          { type: "note", tone: "info", text: "A month with no tax left after credit needs no PMT-06 challan. A return period with no sales needs a nil GSTR-1 and a nil GSTR-3B, which can also be filed by SMS to 14409 from the registered mobile." },
           { type: "note", tone: "warning", text: "Late returns attract a late fee for each day, and late tax attracts interest at 18% a year. The dashboard shows returns due within 7 days and those overdue." },
           { type: "note", tone: "info", text: "If an invoice or credit note is added to a period after its return was filed, the return shows that its sales have changed. Correct the difference in the next return, or ask your CA." },
         ],
@@ -610,10 +634,10 @@ export const adminHelpTopics: HelpTopic[] = [
         title: "Matching with GSTR-2B",
         blocks: [
           { type: "steps", items: [
-            "Under QRMP, GSTR-2B is made once a quarter, on the 14th of the month after it. On gst.gov.in open Returns Dashboard, choose the quarter, and in the GSTR-2B tile download it as JSON.",
+            "GSTR-2B is made on the 14th of the month after each return period: every month while returns are monthly (November and December 2026), once a quarter under QRMP. On gst.gov.in open Returns Dashboard, choose the period, and in the GSTR-2B tile download it as JSON.",
             "On Admin > Purchases choose Upload GSTR-2B (JSON) and pick the file.",
             "Each GST bill now shows In GSTR-2B, Amount differs, Credit not available or Not in GSTR-2B yet. Documents in GSTR-2B that are not in the register are listed with Add to register.",
-            "On the GST returns page, GSTR-3B for the quarter takes its input tax credit from the bills that match.",
+            "On the GST returns page, GSTR-3B for the period takes its input tax credit from the bills that match.",
           ] },
           { type: "note", tone: "warning", text: "Credit can be claimed only for bills that appear in GSTR-2B. If a bill is missing, ask the seller to report it in their GSTR-1; it shows up in a later GSTR-2B and is claimed then." },
           { type: "note", tone: "info", text: "PMT-06 for the first two months of a quarter has no GSTR-2B, so its credit comes from the bills in the register for that month. Check them in the Invoice Management System (IMS) on the portal before paying." },
