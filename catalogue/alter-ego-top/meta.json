@@ -13,7 +13,7 @@
   "bestseller": false,
   "order": 10,
   "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
-             { "slug": "violet", "name": "Violet", "hex": "#582063", "folder": "voilet" },
+             { "slug": "violet", "name": "Violet", "hex": "#582063" },
              { "slug": "dusty-rose", "name": "Dusty Rose", "hex": "#be9c9a" },
              { "slug": "black", "name": "Black", "hex": "#131311" },
              { "slug": "white", "name": "White", "hex": "#f6f5f0" }],

@@ -433,6 +433,44 @@ export const products: Product[] = [
     "defaultColor": null
   },
   {
+    "slug": "dotted-swiss-shirt",
+    "name": "Dotted Swiss Shirt",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A classic polka dot print shirt featuring a smooth finish and a hidden button placket\nComponents: Shirt\nSurface: Print\nFabric: Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "shirt",
+      "name": "Shirt (dress shirt)",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/dotted-swiss-shirt/dotted-swiss-shirt-cover.webp",
+      "/images/shop/items/dotted-swiss-shirt/dotted-swiss-shirt-1.webp",
+      "/images/shop/items/dotted-swiss-shirt/dotted-swiss-shirt-2.webp",
+      "/images/shop/items/dotted-swiss-shirt/dotted-swiss-shirt-3.webp"
+    ],
+    "coverImage": "/images/shop/items/dotted-swiss-shirt/dotted-swiss-shirt-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/dotted-swiss-shirt/dotted-swiss-shirt-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
     "slug": "golden-haze-shirt",
     "name": "Golden Haze Shirt",
     "category": "menswear",
@@ -939,6 +977,42 @@ export const products: Product[] = [
     ],
     "coverImage": "/images/shop/items/dark-romance-dress/dark-romance-dress-cover.webp",
     "coverThumbnail": "/images/shop/thumbnails/dark-romance-dress/dark-romance-dress-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "dotted-swiss-dress",
+    "name": "Dotted Swiss Dress",
+    "category": "womenswear",
+    "classification": "dresses-gowns",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A classic halter polka dot print dress featuring a smooth finish\nComponents: Dress\nSurface: Print\nFabric: Satin",
+    "care": null,
+    "price": 599000,
+    "hsn": "6204",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "women",
+      "garment": "haltergown",
+      "name": "Halter gown (V-neck halter, gored skirt)",
+      "options": {}
+    },
+    "images": [
+      "/images/shop/items/dotted-swiss-dress/dotted-swiss-dress-cover.webp",
+      "/images/shop/items/dotted-swiss-dress/dotted-swiss-dress-1.webp",
+      "/images/shop/items/dotted-swiss-dress/dotted-swiss-dress-2.webp",
+      "/images/shop/items/dotted-swiss-dress/dotted-swiss-dress-3.webp"
+    ],
+    "coverImage": "/images/shop/items/dotted-swiss-dress/dotted-swiss-dress-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/dotted-swiss-dress/dotted-swiss-dress-cover.webp",
     "colors": [],
     "defaultColor": null
   },
