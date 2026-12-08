@@ -162,6 +162,110 @@ export const classifications: Classification[] = [
 
 export const products: Product[] = [
   {
+    "slug": "alter-ego-top",
+    "name": "Alter Ego Top",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "Turtle neck top featuring a smooth finish\nComponents: Shirt\nSurface: Plain\nFabric: Silk Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "shirt",
+      "name": "Shirt (dress shirt)",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-cover.webp",
+      "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-1.webp",
+      "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-2.webp",
+      "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-3.webp"
+    ],
+    "coverImage": "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/violet/alter-ego-top-violet-cover.webp",
+    "colors": [
+      {
+        "slug": "red",
+        "name": "Red",
+        "hex": "#660a19",
+        "images": [
+          "/images/shop/items/alter-ego-top/red/alter-ego-top-red-cover.webp",
+          "/images/shop/items/alter-ego-top/red/alter-ego-top-red-1.webp",
+          "/images/shop/items/alter-ego-top/red/alter-ego-top-red-2.webp",
+          "/images/shop/items/alter-ego-top/red/alter-ego-top-red-3.webp"
+        ],
+        "coverImage": "/images/shop/items/alter-ego-top/red/alter-ego-top-red-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/red/alter-ego-top-red-cover.webp"
+      },
+      {
+        "slug": "violet",
+        "name": "Violet",
+        "hex": "#582063",
+        "images": [
+          "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-cover.webp",
+          "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-1.webp",
+          "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-2.webp",
+          "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-3.webp"
+        ],
+        "coverImage": "/images/shop/items/alter-ego-top/violet/alter-ego-top-violet-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/violet/alter-ego-top-violet-cover.webp"
+      },
+      {
+        "slug": "dusty-rose",
+        "name": "Dusty Rose",
+        "hex": "#be9c9a",
+        "images": [
+          "/images/shop/items/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-cover.webp",
+          "/images/shop/items/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-1.webp",
+          "/images/shop/items/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-2.webp",
+          "/images/shop/items/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-3.webp"
+        ],
+        "coverImage": "/images/shop/items/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/dusty-rose/alter-ego-top-dusty-rose-cover.webp"
+      },
+      {
+        "slug": "black",
+        "name": "Black",
+        "hex": "#131311",
+        "images": [
+          "/images/shop/items/alter-ego-top/black/alter-ego-top-black-cover.webp",
+          "/images/shop/items/alter-ego-top/black/alter-ego-top-black-1.webp",
+          "/images/shop/items/alter-ego-top/black/alter-ego-top-black-2.webp",
+          "/images/shop/items/alter-ego-top/black/alter-ego-top-black-3.webp"
+        ],
+        "coverImage": "/images/shop/items/alter-ego-top/black/alter-ego-top-black-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/black/alter-ego-top-black-cover.webp"
+      },
+      {
+        "slug": "white",
+        "name": "White",
+        "hex": "#f6f5f0",
+        "images": [
+          "/images/shop/items/alter-ego-top/white/alter-ego-top-white-cover.webp",
+          "/images/shop/items/alter-ego-top/white/alter-ego-top-white-1.webp",
+          "/images/shop/items/alter-ego-top/white/alter-ego-top-white-2.webp",
+          "/images/shop/items/alter-ego-top/white/alter-ego-top-white-3.webp"
+        ],
+        "coverImage": "/images/shop/items/alter-ego-top/white/alter-ego-top-white-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/alter-ego-top/white/alter-ego-top-white-cover.webp"
+      }
+    ],
+    "defaultColor": "violet"
+  },
+  {
     "slug": "born-after-dark-shirt",
     "name": "Born After Dark Shirt",
     "category": "menswear",
@@ -368,6 +472,45 @@ export const products: Product[] = [
     "defaultColor": null
   },
   {
+    "slug": "lamour-jacket",
+    "name": "L'Amour Jacket",
+    "category": "menswear",
+    "classification": "outerwear",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "Suede jacket with statement heart-shaped buttons\nComponents: Jacket\nSurface: Plain\nFabric: Suede",
+    "care": null,
+    "price": 599000,
+    "hsn": "6203",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "casual",
+      "name": "Casual shirt",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/lamour-jacket/lamour-jacket-cover.webp",
+      "/images/shop/items/lamour-jacket/lamour-jacket-1.webp",
+      "/images/shop/items/lamour-jacket/lamour-jacket-2.webp",
+      "/images/shop/items/lamour-jacket/lamour-jacket-3.webp",
+      "/images/shop/items/lamour-jacket/lamour-jacket-4.webp"
+    ],
+    "coverImage": "/images/shop/items/lamour-jacket/lamour-jacket-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/lamour-jacket/lamour-jacket-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
     "slug": "laurent-jacket",
     "name": "Laurent Jacket",
     "category": "menswear",
@@ -444,6 +587,68 @@ export const products: Product[] = [
     "defaultColor": "caramel"
   },
   {
+    "slug": "midnight-affair-dual-pocket-shirt",
+    "name": "Midnight Affair Dual Pocket Shirt",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "Shirt featuring a smooth finish, button-down front and dual flap pockets\nComponents: Shirt\nSurface: Plain\nFabric: Heavy Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "casual",
+      "name": "Casual shirt",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
+      "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-1.webp",
+      "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-2.webp"
+    ],
+    "coverImage": "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
+    "colors": [
+      {
+        "slug": "red",
+        "name": "Red",
+        "hex": "#660a19",
+        "images": [
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-1.webp",
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-2.webp"
+        ],
+        "coverImage": "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp"
+      },
+      {
+        "slug": "white",
+        "name": "White",
+        "hex": "#f6f5f0",
+        "images": [
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/white/midnight-affair-dual-pocket-shirt-white-cover.webp",
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/white/midnight-affair-dual-pocket-shirt-white-1.webp",
+          "/images/shop/items/midnight-affair-dual-pocket-shirt/white/midnight-affair-dual-pocket-shirt-white-2.webp"
+        ],
+        "coverImage": "/images/shop/items/midnight-affair-dual-pocket-shirt/white/midnight-affair-dual-pocket-shirt-white-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/midnight-affair-dual-pocket-shirt/white/midnight-affair-dual-pocket-shirt-white-cover.webp"
+      }
+    ],
+    "defaultColor": "red"
+  },
+  {
     "slug": "rib-knit-henley",
     "name": "Rib Knit Henley",
     "category": "menswear",
@@ -481,6 +686,110 @@ export const products: Product[] = [
     "defaultColor": null
   },
   {
+    "slug": "signature-heart-shawl-collar-shirt",
+    "name": "Signature Heart Shawl Collar Shirt",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A refined velvet shirt featuring an elegant shawl collar, bringing understated luxury and sophisticated allure to evening dressing\nComponents: Shirt\nSurface: Plain\nFabric: Silk Velvet",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "jacketdb",
+      "name": "Jacket (double-breasted)",
+      "options": {
+        "jacket-length": "classic"
+      }
+    },
+    "images": [
+      "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp",
+      "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-1.webp",
+      "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-2.webp",
+      "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-3.webp"
+    ],
+    "coverImage": "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp",
+    "colors": [
+      {
+        "slug": "red",
+        "name": "Red",
+        "hex": "#660a19",
+        "images": [
+          "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-cover.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-1.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-2.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-3.webp"
+        ],
+        "coverImage": "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-cover.webp"
+      },
+      {
+        "slug": "green",
+        "name": "Green",
+        "hex": "#15472a",
+        "images": [
+          "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-1.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-2.webp",
+          "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-3.webp"
+        ],
+        "coverImage": "/images/shop/items/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/signature-heart-shawl-collar-shirt/green/signature-heart-shawl-collar-shirt-green-cover.webp"
+      }
+    ],
+    "defaultColor": "green"
+  },
+  {
+    "slug": "the-godfather-blazer",
+    "name": "The Godfather Blazer",
+    "category": "menswear",
+    "classification": "partywear",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "Sculpted black satin blazer featuring an intricate croc leather notch lapel\nComponents: Blazer\nSurface: Plain\nFabric: Silk Satin, Croc Leather",
+    "care": null,
+    "price": 999000,
+    "hsn": "6203",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "jacketdb",
+      "name": "Jacket (double-breasted)",
+      "options": {
+        "jacket-length": "classic"
+      }
+    },
+    "images": [
+      "/images/shop/items/the-godfather-blazer/the-godfather-blazer-cover.webp",
+      "/images/shop/items/the-godfather-blazer/the-godfather-blazer-1.webp",
+      "/images/shop/items/the-godfather-blazer/the-godfather-blazer-2.webp",
+      "/images/shop/items/the-godfather-blazer/the-godfather-blazer-3.webp",
+      "/images/shop/items/the-godfather-blazer/the-godfather-blazer-4.webp"
+    ],
+    "coverImage": "/images/shop/items/the-godfather-blazer/the-godfather-blazer-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/the-godfather-blazer/the-godfather-blazer-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
     "slug": "thousand-stars-jacket",
     "name": "Thousand Stars Jacket",
     "category": "menswear",
@@ -512,6 +821,45 @@ export const products: Product[] = [
     ],
     "coverImage": "/images/shop/items/thousand-stars-jacket/thousand-stars-jacket-cover.webp",
     "coverThumbnail": "/images/shop/thumbnails/thousand-stars-jacket/thousand-stars-jacket-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "twinkle-drop-shirt",
+    "name": "Twinkle Drop Shirt",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A statement party shirt featuring a subtle twinkle finish\nComponents: Shirt\nSurface: Foil print\nFabric: Lycra",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "shirt",
+      "name": "Shirt (dress shirt)",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
+      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-1.webp",
+      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-2.webp",
+      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-3.webp",
+      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-4.webp"
+    ],
+    "coverImage": "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
     "colors": [],
     "defaultColor": null
   },
@@ -669,5 +1017,147 @@ export const products: Product[] = [
     "coverThumbnail": "/images/shop/thumbnails/pink-petal-gown/pink-petal-gown-cover.webp",
     "colors": [],
     "defaultColor": null
+  },
+  {
+    "slug": "soft-obsession-dress",
+    "name": "Soft Obsession Dress",
+    "category": "womenswear",
+    "classification": "dresses-gowns",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A backless floor-length princess satin dress with a sculpted bodice and flowing silhouette\nComponents: Dress\nSurface: Plain\nFabric: Silk Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6204",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "women",
+      "garment": "straplessgown",
+      "name": "Strapless gown (gored skirt)",
+      "options": {
+        "gw-skirt": "trumpet",
+        "sp-front": "seamed"
+      }
+    },
+    "images": [
+      "/images/shop/items/soft-obsession-dress/soft-obsession-dress-cover.webp",
+      "/images/shop/items/soft-obsession-dress/soft-obsession-dress-1.webp",
+      "/images/shop/items/soft-obsession-dress/soft-obsession-dress-2.webp",
+      "/images/shop/items/soft-obsession-dress/soft-obsession-dress-3.webp"
+    ],
+    "coverImage": "/images/shop/items/soft-obsession-dress/soft-obsession-dress-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/soft-obsession-dress/soft-obsession-dress-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "twinkle-drop-dress",
+    "name": "Twinkle Drop Dress",
+    "category": "womenswear",
+    "classification": "dresses-gowns",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A statement party dress featuring a subtle twinkle finish\nComponents: Dress\nSurface: Foil print\nFabric: Lycra",
+    "care": null,
+    "price": 599000,
+    "hsn": "6204",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "women",
+      "garment": "dress",
+      "name": "Basic dress (bodice + skirt + sleeve)",
+      "options": {}
+    },
+    "images": [
+      "/images/shop/items/twinkle-drop-dress/twinkle-drop-dress-cover.webp",
+      "/images/shop/items/twinkle-drop-dress/twinkle-drop-dress-1.webp",
+      "/images/shop/items/twinkle-drop-dress/twinkle-drop-dress-2.webp",
+      "/images/shop/items/twinkle-drop-dress/twinkle-drop-dress-3.webp"
+    ],
+    "coverImage": "/images/shop/items/twinkle-drop-dress/twinkle-drop-dress-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-dress/twinkle-drop-dress-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "vivienne-dress",
+    "name": "Vivienne Dress",
+    "category": "womenswear",
+    "classification": "dresses-gowns",
+    "collection": "house-of-worth",
+    "releaseDate": "2026-12-15",
+    "description": "A sleeveless princess-cut dress detailed with statement heart-shaped buttons\nComponents: Dress\nSurface: Plain\nFabric: Silk Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6204",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "women",
+      "garment": "princess",
+      "name": "Princess-line dress",
+      "options": {
+        "d-length": "knee",
+        "d-neck": "round",
+        "d-sleeve": "none"
+      }
+    },
+    "images": [
+      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
+      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-1.webp",
+      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-2.webp",
+      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-3.webp"
+    ],
+    "coverImage": "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/black/vivienne-dress-black-cover.webp",
+    "colors": [
+      {
+        "slug": "red",
+        "name": "Red",
+        "hex": "#660a19",
+        "images": [
+          "/images/shop/items/vivienne-dress/red/vivienne-dress-red-cover.webp",
+          "/images/shop/items/vivienne-dress/red/vivienne-dress-red-1.webp",
+          "/images/shop/items/vivienne-dress/red/vivienne-dress-red-2.webp",
+          "/images/shop/items/vivienne-dress/red/vivienne-dress-red-3.webp"
+        ],
+        "coverImage": "/images/shop/items/vivienne-dress/red/vivienne-dress-red-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/red/vivienne-dress-red-cover.webp"
+      },
+      {
+        "slug": "black",
+        "name": "Black",
+        "hex": "#131311",
+        "images": [
+          "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
+          "/images/shop/items/vivienne-dress/black/vivienne-dress-black-1.webp",
+          "/images/shop/items/vivienne-dress/black/vivienne-dress-black-2.webp",
+          "/images/shop/items/vivienne-dress/black/vivienne-dress-black-3.webp"
+        ],
+        "coverImage": "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/black/vivienne-dress-black-cover.webp"
+      }
+    ],
+    "defaultColor": "black"
   }
 ]

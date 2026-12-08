@@ -1,0 +1,18 @@
+{
+  "name": "Soft Obsession Dress",
+  "category": "womenswear",
+  "classification": "dresses-gowns",
+  "collection": "house-of-worth",
+  "priceInr": 4990,
+  "basePriceInr": 4228.81,
+  "gstRate": 18,
+  "gstInr": 761.19,
+  "hsn": "6204",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "A backless floor-length princess satin dress with a sculpted bodice and flowing silhouette\nComponents: Dress\nSurface: Plain\nFabric: Silk Satin",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "straplessgown", "options": { "gw-skirt": "trumpet", "sp-front": "seamed" } }
+}

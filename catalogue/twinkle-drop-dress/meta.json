@@ -1,0 +1,18 @@
+{
+  "name": "Twinkle Drop Dress",
+  "category": "womenswear",
+  "classification": "dresses-gowns",
+  "collection": "house-of-worth",
+  "priceInr": 5990,
+  "basePriceInr": 5076.27,
+  "gstRate": 18,
+  "gstInr": 913.73,
+  "hsn": "6204",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "A statement party dress featuring a subtle twinkle finish\nComponents: Dress\nSurface: Foil print\nFabric: Lycra",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "dress" }
+}

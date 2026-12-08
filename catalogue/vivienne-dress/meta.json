@@ -1,0 +1,19 @@
+{
+  "name": "Vivienne Dress",
+  "category": "womenswear",
+  "classification": "dresses-gowns",
+  "collection": "house-of-worth",
+  "priceInr": 4990,
+  "basePriceInr": 4228.81,
+  "gstRate": 18,
+  "gstInr": 761.19,
+  "hsn": "6204",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "A sleeveless princess-cut dress detailed with statement heart-shaped buttons\nComponents: Dress\nSurface: Plain\nFabric: Silk Satin",
+  "bestseller": false,
+  "order": 10,
+  "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
+             { "slug": "black", "name": "Black", "hex": "#131311" }],
+  "defaultColor": "black",
+  "pattern": { "garment": "princess", "options": { "d-length": "knee", "d-neck": "round", "d-sleeve": "none" } }
+}

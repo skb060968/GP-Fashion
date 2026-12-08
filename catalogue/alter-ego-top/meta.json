@@ -1,0 +1,22 @@
+{
+  "name": "Alter Ego Top",
+  "category": "menswear",
+  "classification": "shirts",
+  "collection": "house-of-worth",
+  "priceInr": 4990,
+  "basePriceInr": 4228.81,
+  "gstRate": 18,
+  "gstInr": 761.19,
+  "hsn": "6205",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "Turtle neck top featuring a smooth finish\nComponents: Shirt\nSurface: Plain\nFabric: Silk Satin",
+  "bestseller": false,
+  "order": 10,
+  "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
+             { "slug": "violet", "name": "Violet", "hex": "#582063", "folder": "voilet" },
+             { "slug": "dusty-rose", "name": "Dusty Rose", "hex": "#be9c9a" },
+             { "slug": "black", "name": "Black", "hex": "#131311" },
+             { "slug": "white", "name": "White", "hex": "#f6f5f0" }],
+  "defaultColor": "violet",
+  "pattern": { "garment": "shirt", "options": { "shirt-sleeve": "full" } }
+}

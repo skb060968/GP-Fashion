@@ -1,0 +1,18 @@
+{
+  "name": "The Godfather Blazer",
+  "category": "menswear",
+  "classification": "partywear",
+  "collection": "house-of-worth",
+  "priceInr": 9990,
+  "basePriceInr": 8466.10,
+  "gstRate": 18,
+  "gstInr": 1523.90,
+  "hsn": "6203",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "Sculpted black satin blazer featuring an intricate croc leather notch lapel\nComponents: Blazer\nSurface: Plain\nFabric: Silk Satin, Croc Leather",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "jacketdb", "options": { "jacket-length": "classic" } }
+}
