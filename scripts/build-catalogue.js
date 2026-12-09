@@ -158,9 +158,9 @@ function readMeta(slug, dir, taxonomy, collections) {
   const basePaise = meta.priceInr * 100 - gstPaise
   const rupees = (p) => (p / 100).toFixed(2)
   if (meta.basePriceInr !== undefined && Math.round(meta.basePriceInr * 100) !== basePaise)
-    fail(`${slug}: "basePriceInr" should be ${rupees(basePaise)} for a price of ${meta.priceInr} (GST ${rupees(gstPaise)})`)
+    fail(`${slug}: "basePriceInr" should be ${rupees(basePaise)} for a price of ${meta.priceInr} (GST ${rupees(gstPaise)}); run node scripts/fill-gst.js`)
   if (meta.gstInr !== undefined && Math.round(meta.gstInr * 100) !== gstPaise)
-    fail(`${slug}: "gstInr" should be ${rupees(gstPaise)} for a price of ${meta.priceInr}`)
+    fail(`${slug}: "gstInr" should be ${rupees(gstPaise)} for a price of ${meta.priceInr}; run node scripts/fill-gst.js`)
   if (!Array.isArray(meta.sizes) || meta.sizes.length === 0) fail(`${slug}: "sizes" must be a non-empty array`)
   const allowedSizes = SIZE_OPTIONS_BY_CATEGORY[meta.category]
   const sizes = meta.sizes.map((size) => typeof size === "string" ? size.normalize("NFKC").trim().replace(/\s+/g, " ").toUpperCase() : size)
