@@ -5,6 +5,7 @@ import FadeIn from "@/components/FadeIn"
 interface CategoryShowcaseProps {
 
   id: string
+  eyebrow?: string
   title: string
   description: string
 
@@ -18,6 +19,7 @@ interface CategoryShowcaseProps {
 
 export default function CategoryShowcase({
   id,
+  eyebrow,
   title,
   description,
   image,
@@ -39,6 +41,9 @@ export default function CategoryShowcase({
 
       <div className="container-max pt-20 sm:pt-24 lg:pt-32">
         <FadeIn className="mx-auto flex max-w-3xl flex-col items-center text-center">
+          {eyebrow && (
+            <p className="mb-4 font-jost text-xs font-semibold uppercase tracking-[0.25em] text-black/60">{eyebrow}</p>
+          )}
           <h2
             id={`${id}-heading`}
             className="font-cinzel text-3xl font-bold uppercase tracking-[0.04em] sm:text-4xl lg:text-5xl 2xl:text-6xl"

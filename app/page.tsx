@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Hero from "@/components/Hero"
 import CategoryShowcase from "@/components/CategoryShowcase"
 import AboutUs from "@/components/AboutUs"
-import { categoryMeta } from "@/lib/data/categories"
+import { categoryMeta, getCollections } from "@/lib/data/categories"
 import { getVisibleCatalog } from "@/lib/catalog/visibility"
 import { generateOrganizationJsonLd, serializeJsonLd } from "@/lib/seo/jsonld"
 
@@ -22,10 +22,26 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const catalog = await getVisibleCatalog()
+  const latest = [...getCollections()]
+    .filter((c) => catalog.getCollectionProducts(c.slug).length > 0)
+    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0]
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(generateOrganizationJsonLd()) }} />
       <Hero />
+
+      {latest && (
+        <CategoryShowcase
+          id="latest-collection"
+          eyebrow="Latest collection"
+          title={latest.name}
+          description={latest.description}
+          image={latest.coverImage}
+          imageAlt={`${latest.name} collection`}
+          ctaHref={`/collections/${latest.slug}`}
+          priority
+        />
+      )}
 
       {catalog.activeCategorySlugs.map((category, index) => {
         const meta = categoryMeta[category]
@@ -38,7 +54,7 @@ export default async function Home() {
             image={catalog.getCategoryImage(category)}
             imageAlt={`${meta.title} from the current collection`}
             ctaHref={`/${category}#pieces`}
-            priority={index === 0}
+            priority={!latest && index === 0}
           />
         )
       })}

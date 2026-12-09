@@ -71,7 +71,16 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         <p className="mt-1 font-jost text-sm text-black/70 tabular-nums sm:text-base">
           {formatRupees(product.price)}
         </p>
-        {colourCount > 1 && <p className="mt-1 font-jost text-xs text-black/60">{colourCount} colours</p>}
+        {colourCount > 1 && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="font-jost text-xs text-black/60">{colourCount} colours</p>
+            <span className="flex flex-wrap items-center gap-1" aria-hidden>
+              {product.colors.map((c) => (
+                <span key={c.slug} className="h-3 w-3 rounded-full border border-black/20" style={{ backgroundColor: c.hex }} />
+              ))}
+            </span>
+          </div>
+        )}
       </div>
     </article>
   )
