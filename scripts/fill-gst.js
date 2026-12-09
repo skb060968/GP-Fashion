@@ -15,7 +15,8 @@ function split(priceInr) {
   return { basePriceInr: (basePaise / 100).toFixed(2), gstRate: String(GST_RATE), gstInr: (gstPaise / 100).toFixed(2) }
 }
 
-function fill(slug, text) {
+function fill(slug, original) {
+  const text = original.replace(/("(?:basePriceInr|gstRate|gstInr)"[ \t]*:[ \t]*)(?=,|\r?\n|\})/g, "$1null")
   let meta
   try {
     meta = JSON.parse(text)
@@ -77,7 +78,7 @@ function main() {
       errors++
       continue
     }
-    if (r.meta.category !== "accessories" && (r.meta.pattern === undefined || r.meta.pattern === null)) noPattern.push(slug)
+    if (r.meta.category !== "accessories" && !(r.meta.pattern && r.meta.pattern.garment)) noPattern.push(slug)
 
     const label = `${slug.padEnd(36)} ₹${r.meta.priceInr.toLocaleString("en-IN")} = ${r.want.basePriceInr} + ${r.want.gstInr} GST`
     if (r.out === text) {
