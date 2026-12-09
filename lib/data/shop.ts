@@ -200,7 +200,7 @@ export const products: Product[] = [
       {
         "slug": "red",
         "name": "Red",
-        "hex": "#660a19",
+        "hex": "#6d0000",
         "images": [
           "/images/shop/items/alter-ego-top/red/alter-ego-top-red-cover.webp",
           "/images/shop/items/alter-ego-top/red/alter-ego-top-red-1.webp",
@@ -516,7 +516,7 @@ export const products: Product[] = [
     "classification": "outerwear",
     "collection": "the-lovers-game",
     "releaseDate": "2026-12-15",
-    "description": "Suede jacket with statement heart-shaped buttons\nComponents: Jacket\nSurface: Plain\nFabric: Suede",
+    "description": "Velvet jacket with statement heart-shaped buttons\nComponents: Jacket\nSurface: Plain\nFabric: Velvet",
     "care": null,
     "price": 599000,
     "hsn": "6203",
@@ -662,7 +662,7 @@ export const products: Product[] = [
       {
         "slug": "red",
         "name": "Red",
-        "hex": "#660a19",
+        "hex": "#6d0000",
         "images": [
           "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-cover.webp",
           "/images/shop/items/midnight-affair-dual-pocket-shirt/red/midnight-affair-dual-pocket-shirt-red-1.webp",
@@ -762,7 +762,7 @@ export const products: Product[] = [
       {
         "slug": "red",
         "name": "Red",
-        "hex": "#660a19",
+        "hex": "#6d0000",
         "images": [
           "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-cover.webp",
           "/images/shop/items/signature-heart-shawl-collar-shirt/red/signature-heart-shawl-collar-shirt-red-1.webp",
@@ -898,6 +898,46 @@ export const products: Product[] = [
     ],
     "coverImage": "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
     "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "vivienne-suit",
+    "name": "Vivienne Suit",
+    "category": "menswear",
+    "classification": "occasionwear",
+    "collection": "the-lovers-game",
+    "releaseDate": "2026-12-15",
+    "description": "Classic double breasted suit featuring a smooth finish and our statement heart buttons\nComponents: Blazer and Pants\nSurface: Plain\nFabric: Heavy Satin",
+    "care": null,
+    "price": 1199000,
+    "hsn": "6203",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "suit3",
+      "name": "Three-piece suit (jacket, vest, trouser)",
+      "options": {
+        "suit-jacket": "db",
+        "suit-trouser": "trouser",
+        "jacket-length": "classic"
+      }
+    },
+    "images": [
+      "/images/shop/items/vivienne-suit/vivienne-suit-cover.webp",
+      "/images/shop/items/vivienne-suit/vivienne-suit-1.webp",
+      "/images/shop/items/vivienne-suit/vivienne-suit-2.webp",
+      "/images/shop/items/vivienne-suit/vivienne-suit-3.webp"
+    ],
+    "coverImage": "/images/shop/items/vivienne-suit/vivienne-suit-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/vivienne-suit/vivienne-suit-cover.webp",
     "colors": [],
     "defaultColor": null
   },
@@ -1197,18 +1237,18 @@ export const products: Product[] = [
       }
     },
     "images": [
-      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
-      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-1.webp",
-      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-2.webp",
-      "/images/shop/items/vivienne-dress/black/vivienne-dress-black-3.webp"
+      "/images/shop/items/vivienne-dress/red/vivienne-dress-red-cover.webp",
+      "/images/shop/items/vivienne-dress/red/vivienne-dress-red-1.webp",
+      "/images/shop/items/vivienne-dress/red/vivienne-dress-red-2.webp",
+      "/images/shop/items/vivienne-dress/red/vivienne-dress-red-3.webp"
     ],
-    "coverImage": "/images/shop/items/vivienne-dress/black/vivienne-dress-black-cover.webp",
-    "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/black/vivienne-dress-black-cover.webp",
+    "coverImage": "/images/shop/items/vivienne-dress/red/vivienne-dress-red-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/red/vivienne-dress-red-cover.webp",
     "colors": [
       {
         "slug": "red",
         "name": "Red",
-        "hex": "#660a19",
+        "hex": "#6d0000",
         "images": [
           "/images/shop/items/vivienne-dress/red/vivienne-dress-red-cover.webp",
           "/images/shop/items/vivienne-dress/red/vivienne-dress-red-1.webp",
@@ -1232,6 +1272,6 @@ export const products: Product[] = [
         "coverThumbnail": "/images/shop/thumbnails/vivienne-dress/black/vivienne-dress-black-cover.webp"
       }
     ],
-    "defaultColor": "black"
+    "defaultColor": "red"
   }
 ]

@@ -12,7 +12,7 @@
   "description": "A refined velvet shirt featuring an elegant shawl collar, bringing understated luxury and sophisticated allure to evening dressing\nComponents: Shirt\nSurface: Plain\nFabric: Silk Velvet",
   "bestseller": false,
   "order": 10,
-  "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
+  "colors": [{ "slug": "red", "name": "Red", "hex": "#6D0000" },
              { "slug": "green", "name": "Green", "hex": "#15472a" }],
   "defaultColor": "green",
   "pattern": { "garment": "jacketdb", "options": { "jacket-length": "classic" } }

@@ -12,7 +12,7 @@
   "description": "Shirt featuring a smooth finish, button-down front and dual flap pockets\nComponents: Shirt\nSurface: Plain\nFabric: Heavy Satin",
   "bestseller": false,
   "order": 10,
-  "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
+  "colors": [{ "slug": "red", "name": "Red", "hex": "#6D0000" },
              { "slug": "white", "name": "White", "hex": "#f6f5f0" }],
   "defaultColor": "red",
   "pattern": { "garment": "casual", "options": { "shirt-sleeve": "full" } }

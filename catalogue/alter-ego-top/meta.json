@@ -12,7 +12,7 @@
   "description": "Turtle neck top featuring a smooth finish\nComponents: Shirt\nSurface: Plain\nFabric: Silk Satin",
   "bestseller": false,
   "order": 10,
-  "colors": [{ "slug": "red", "name": "Red", "hex": "#660a19" },
+  "colors": [{ "slug": "red", "name": "Red", "hex": "#6D0000" },
              { "slug": "violet", "name": "Violet", "hex": "#582063" },
              { "slug": "dusty-rose", "name": "Dusty Rose", "hex": "#be9c9a" },
              { "slug": "black", "name": "Black", "hex": "#131311" },

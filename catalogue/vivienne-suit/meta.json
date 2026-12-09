@@ -1,0 +1,18 @@
+{
+  "name": "Vivienne Suit",
+  "category": "menswear",
+  "classification": "occasionwear",
+  "collection": "the-lovers-game",
+  "priceInr": 11990,
+  "basePriceInr": 10161.02,
+  "gstRate": 18,
+  "gstInr": 1828.98,
+  "hsn": "6203",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "Classic double breasted suit featuring a smooth finish and our statement heart buttons\nComponents: Blazer and Pants\nSurface: Plain\nFabric: Heavy Satin",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "suit3", "options": { "suit-jacket": "db", "suit-trouser": "trouser", "jacket-length": "classic" } }
+}
