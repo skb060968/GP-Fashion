@@ -6,7 +6,8 @@ import { Check, ExternalLink, Mail, Search, X } from "lucide-react"
 import { AdminPageHeader } from "@/components/admin/AdminShell"
 import { Alert, Dialog, EmptyRow, Skeleton, btn, input } from "@/components/admin/ui"
 import { adminFetch } from "@/lib/admin/fetch"
-import { formatRupees } from "@/lib/money"
+import { formatRupees, formatRupeesExact } from "@/lib/money"
+import { PROFIT_PERCENT } from "@/lib/gst/pricing"
 import type { AdminProduct, ProductStatus, ProductUsage } from "@/lib/admin/products"
 
 type Filter = "all" | ProductStatus
@@ -250,6 +251,12 @@ export default function ProductsClient() {
                   <p className="truncate text-xs text-black/55">
                     {p.category} · {p.classification} · <span className="tabular-nums">{formatRupees(p.price)}</span>
                   </p>
+                  <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs tabular-nums text-black/55" data-testid="breakdown">
+                    <span>Before GST {formatRupeesExact(p.breakdown.taxable)}</span>
+                    <span>GST {formatRupeesExact(p.breakdown.gst)}</span>
+                    <span className="text-black/75">Cost limit {formatRupeesExact(p.breakdown.costLimit)}</span>
+                    <span>Profit {formatRupeesExact(p.breakdown.profit)}</span>
+                  </p>
                   {p.waiting > 0 && (
                     <p className="mt-0.5 text-xs font-medium text-black/70" data-testid="waiting">
                       {plural(p.waiting, "customer", "customers")} waiting for a restock email
@@ -283,6 +290,11 @@ export default function ProductsClient() {
           </ul>
         )}
       </div>
+
+      <p className="mt-3 font-jost text-xs text-black/55">
+        Cost limit is the most a piece can cost in total, including fabric, tailor, shipping, packaging and marketing, and still make {PROFIT_PERCENT}% profit on cost.
+        Profit is {Math.round((PROFIT_PERCENT / (100 + PROFIT_PERCENT)) * 1000) / 10}% of the price before GST.
+      </p>
 
       <Dialog
         open={Boolean(pending)}

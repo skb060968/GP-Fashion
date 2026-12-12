@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { categoryMeta, getAllProducts, getClassification } from "@/lib/data/categories"
+import { priceBreakdown, type PriceBreakdown } from "@/lib/gst/pricing"
 import type { OrderStatus } from "@prisma/client"
 
 export const OPEN_ORDER_STATUSES: OrderStatus[] = ["UNDER_VERIFICATION", "VERIFIED", "PROCESSING"]
@@ -13,6 +14,7 @@ export type AdminProduct = {
   category: string
   classification: string
   price: number
+  breakdown: PriceBreakdown
   coverThumbnail: string
   status: ProductStatus
   since: string | null
@@ -65,6 +67,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       category: categoryMeta[product.category].title,
       classification: getClassification(product.classification)?.title ?? product.classification,
       price: product.price,
+      breakdown: priceBreakdown(product.price),
       coverThumbnail: product.coverThumbnail,
       status,
       since: status === "HIDDEN" ? hiddenAt.get(product.slug)! : status === "SOLD_OUT" ? soldOutAt.get(product.slug)! : null,

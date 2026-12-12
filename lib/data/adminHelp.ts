@@ -119,7 +119,7 @@ export const adminHelpTopics: HelpTopic[] = [
             ["priceInr", "Required", "Positive whole rupees, GST included"],
             ["hsn", "Required", "6203 men's suits, blazers and trousers; 6204 women's suits, dresses and skirts; 6205 men's shirts; 6206 women's blouses and shirts (all woven)"],
             ["basePriceInr, gstRate, gstInr", "Optional", "For reference. GST is 18%. npm run catalogue:gst fills or corrects them from priceInr in every meta.json. If present they must match the price; the build stops and shows the correct values otherwise"],
-            ["costPriceInr", "Optional", "For reference, never shown on the site. The most the piece can cost and still make 25% profit on cost (20% of the price before GST): basePriceInr / 1.25. npm run catalogue:gst fills or corrects it"],
+            ["costPriceInr", "Optional", "For reference, never shown on the site. The most the piece can cost and still make 25% profit on cost (20% of the price before GST): basePriceInr / 1.25. npm run catalogue:gst fills or corrects it, and the Products page shows it for every piece. The profit percent is set in lib/data/pricing.json"],
             ["sizes", "Required", "One or more sizes valid for the category"],
             ["description", "Optional", "Product-page copy"],
             ["bestseller", "Optional", "true or false; defaults to false"],
