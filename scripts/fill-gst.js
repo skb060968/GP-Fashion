@@ -6,17 +6,35 @@ const path = require("path")
 const ROOT = path.join(__dirname, "..")
 const SOURCE_DIR = path.join(ROOT, "catalogue")
 const GST_RATE = 18
+const PROFIT_PERCENT = 20
+const FIELDS = ["basePriceInr", "gstRate", "gstInr", "costPriceInr"]
+const VALUE = String.raw`-?[0-9][0-9.eE+-]*|null|"[^"]*"`
 
 const checkOnly = process.argv.includes("--check")
 
 function split(priceInr) {
   const gstPaise = Math.round((priceInr * 100 * GST_RATE) / (100 + GST_RATE))
   const basePaise = priceInr * 100 - gstPaise
-  return { basePriceInr: (basePaise / 100).toFixed(2), gstRate: String(GST_RATE), gstInr: (gstPaise / 100).toFixed(2) }
+  const costPaise = Math.round((basePaise * 100) / (100 + PROFIT_PERCENT))
+  return {
+    basePriceInr: (basePaise / 100).toFixed(2),
+    gstRate: String(GST_RATE),
+    gstInr: (gstPaise / 100).toFixed(2),
+    costPriceInr: (costPaise / 100).toFixed(2),
+  }
+}
+
+function insertAfter(text, anchor, key, value, eol) {
+  const line = new RegExp(String.raw`^([ \t]*)"${anchor}"\s*:\s*(?:${VALUE})(\s*,)?[ \t]*$`, "m")
+  const m = text.match(line)
+  if (!m) return null
+  const hadComma = Boolean(m[2])
+  const anchorText = hadComma ? m[0] : `${m[0]},`
+  return text.replace(line, `${anchorText}${eol}${m[1]}"${key}": ${value}${hadComma ? "," : ""}`)
 }
 
 function fill(slug, original) {
-  const text = original.replace(/("(?:basePriceInr|gstRate|gstInr)"[ \t]*:[ \t]*)(?=,|\r?\n|\})/g, "$1null")
+  const text = original.replace(new RegExp(String.raw`("(?:${FIELDS.join("|")})"[ \t]*:[ \t]*)(?=,|\r?\n|\})`, "g"), "$1null")
   let meta
   try {
     meta = JSON.parse(text)
@@ -29,26 +47,26 @@ function fill(slug, original) {
   const eol = text.includes("\r\n") ? "\r\n" : "\n"
   let out = text
   const missing = []
-  for (const [key, value] of Object.entries(want)) {
-    const re = new RegExp(`("${key}"\\s*:\\s*)(-?[0-9][0-9.eE+-]*|null|"[^"]*")`)
-    if (re.test(out)) out = out.replace(re, `$1${value}`)
-    else missing.push(key)
-  }
-
-  if (missing.length > 0) {
-    const priceLine = /^([ \t]*)"priceInr"\s*:\s*[0-9]+(\s*,)?[ \t]*$/m
-    const m = out.match(priceLine)
-    if (!m) return { error: `could not find the "priceInr" line to add ${missing.join(", ")} after` }
-    const indent = m[1]
-    const hadComma = Boolean(m[2])
-    const added = missing.map((key, i) => `${indent}"${key}": ${want[key]}${i < missing.length - 1 || hadComma ? "," : ""}`)
-    const priceText = hadComma ? m[0] : `${m[0]},`
-    out = out.replace(priceLine, [priceText, ...added].join(eol))
+  for (const [i, key] of FIELDS.entries()) {
+    const re = new RegExp(String.raw`("${key}"\s*:\s*)(${VALUE})`)
+    if (re.test(out)) {
+      out = out.replace(re, `$1${want[key]}`)
+      continue
+    }
+    missing.push(key)
+    const anchors = ["priceInr", ...FIELDS.slice(0, i)].reverse()
+    let next = null
+    for (const anchor of anchors) {
+      next = insertAfter(out, anchor, key, want[key], eol)
+      if (next) break
+    }
+    if (!next) return { error: `could not find the "priceInr" line to add "${key}" after` }
+    out = next
   }
 
   const check = JSON.parse(out)
-  for (const [key, value] of Object.entries(want)) {
-    if (Math.round(check[key] * 100) !== Math.round(Number(value) * 100)) return { error: `could not set "${key}"` }
+  for (const key of FIELDS) {
+    if (Math.round(check[key] * 100) !== Math.round(Number(want[key]) * 100)) return { error: `could not set "${key}"` }
   }
 
   return { out, meta, want, missing }
@@ -80,7 +98,7 @@ function main() {
     }
     if (r.meta.category !== "accessories" && !(r.meta.pattern && r.meta.pattern.garment)) noPattern.push(slug)
 
-    const label = `${slug.padEnd(36)} ₹${r.meta.priceInr.toLocaleString("en-IN")} = ${r.want.basePriceInr} + ${r.want.gstInr} GST`
+    const label = `${slug.padEnd(36)} ₹${r.meta.priceInr.toLocaleString("en-IN")} = ${r.want.basePriceInr} + ${r.want.gstInr} GST, cost ${r.want.costPriceInr}`
     if (r.out === text) {
       console.log(`ok     ${label}`)
       continue
@@ -97,6 +115,7 @@ function main() {
 
   console.log("")
   console.log(`${slugs.length} product folder(s), ${changed} ${checkOnly ? "need updating" : "updated"}${errors ? `, ${errors} error(s)` : ""}`)
+  console.log(`costPriceInr = basePriceInr / ${(1 + PROFIT_PERCENT / 100).toFixed(2)} (${PROFIT_PERCENT}% profit on cost)`)
   if (noPattern.length > 0) {
     console.log(`No pattern yet (choose the nearest MeasureApp draft): ${noPattern.join(", ")}`)
   }
