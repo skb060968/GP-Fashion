@@ -6,7 +6,7 @@ const path = require("path")
 const ROOT = path.join(__dirname, "..")
 const SOURCE_DIR = path.join(ROOT, "catalogue")
 const GST_RATE = 18
-const PROFIT_PERCENT = 20
+const PROFIT_PERCENT = 25
 const FIELDS = ["basePriceInr", "gstRate", "gstInr", "costPriceInr"]
 const VALUE = String.raw`-?[0-9][0-9.eE+-]*|null|"[^"]*"`
 
