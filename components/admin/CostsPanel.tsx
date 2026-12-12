@@ -6,6 +6,7 @@ import { Plus } from "lucide-react"
 import { Card, btn } from "@/components/admin/ui"
 import PurchaseDialog, { type AdminPurchase } from "@/components/admin/PurchaseDialog"
 import { formatRupeesExact } from "@/lib/money"
+import { PROFIT_PERCENT, costLimit } from "@/lib/gst/pricing"
 import { PURCHASE_CATEGORY_LABEL, purchaseCost, type PurchaseCategory } from "@/lib/purchases/purchases"
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })
@@ -26,6 +27,8 @@ export default function CostsPanel({
   const [adding, setAdding] = useState(false)
   const cost = purchases.reduce((n, p) => n + purchaseCost(p), 0)
   const margin = taxableValue - cost
+  const limit = costLimit(taxableValue)
+  const headroom = limit - cost
 
   return (
     <Card
@@ -72,6 +75,13 @@ export default function CostsPanel({
           <dt>Margin</dt>
           <dd className={`tabular-nums ${margin < 0 ? "text-red-700" : ""}`}>{formatRupeesExact(margin)}</dd>
         </div>
+        <div className="flex justify-between text-black/65" data-testid="cost-limit">
+          <dt>Cost limit ({PROFIT_PERCENT}% profit on cost)</dt>
+          <dd className="tabular-nums text-black">{formatRupeesExact(limit)}</dd>
+        </div>
+        <p className={`text-right text-xs font-medium ${headroom < 0 ? "text-red-700" : "text-emerald-800"}`} data-testid="cost-headroom">
+          {headroom < 0 ? `${formatRupeesExact(-headroom)} over the cost limit` : `${formatRupeesExact(headroom)} left within the cost limit`}
+        </p>
       </dl>
       <p className="mt-2 font-jost text-xs text-black/50">
         Edit or delete entries on the <Link href="/admin/purchases" className="underline underline-offset-4">Purchases</Link> page.
