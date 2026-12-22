@@ -44,7 +44,7 @@ export const adminHelpTopics: HelpTopic[] = [
           { type: "text", text: "The storefront catalogue is file-based, while orders, customers, coupons, sessions, and login challenges live in Neon PostgreSQL. Vercel builds the application from the repository, but it does not run the catalogue generator or Prisma migrations automatically." },
           { type: "note", tone: "warning", text: "Never edit lib/data/shop.ts or lib/data/collections.ts by hand. They are regenerated from catalogue/. Never use npm run reset-db against a live or production database." },
           { type: "table", headers: ["Goal", "Where to work", "Then run"], rows: [
-            ["Add or change products", "catalogue/<product-slug>/", "npm run catalogue -- --force"],
+            ["Add or change products", "catalogue/<collection-slug>/<product-slug>/ (catalogue/<product-slug>/ for a piece outside any collection)", "npm run catalogue -- --force"],
             ["Add or change a collection", "catalogue/_collections/<collection-slug>/", "npm run catalogue -- --force"],
             ["Add a classification", "catalogue/taxonomy.json", "npm run catalogue -- --force"],
             ["Change public copy", "lib/data/ and relevant app page", "npm run build"],
@@ -93,16 +93,16 @@ export const adminHelpTopics: HelpTopic[] = [
         title: "Source folder",
         blocks: [
           { type: "steps", items: [
-            "Create catalogue/<product-slug>/ using lowercase letters, numbers, and hyphens.",
+            "Create catalogue/<collection-slug>/<product-slug>/ using lowercase letters, numbers, and hyphens. The first folder is named exactly like the collection's folder in catalogue/_collections/ and holds only that collection's pieces. A piece outside any collection goes straight in catalogue/<product-slug>/.",
             "Create meta.json directly inside that folder.",
             "Add cover.jpg, cover.png, or cover.webp as the main photograph.",
             "Add optional gallery photographs as 01.jpg, 02.jpg, 03.jpg, and so on.",
             "Confirm the classification slug exists in catalogue/taxonomy.json.",
-            "Confirm a referenced collection has a matching folder under catalogue/_collections/.",
+            "Set \"collection\" in meta.json to the collection folder the product sits in. The build stops if they differ or if a product folder name is used twice.",
             "Run npm run catalogue:gst to fill basePriceInr, gstRate, gstInr and costPriceInr from priceInr; it also lists products that still need a pattern.",
             "Run npm run catalogue -- --force and review every ok, warning, and rm line.",
           ] },
-          { type: "code", label: "Example catalogue/silk-gown/meta.json", code: "{\n  \"name\": \"Silk Gown\",\n  \"category\": \"womenswear\",\n  \"classification\": \"partywear\",\n  \"collection\": \"spring-2027\",\n  \"priceInr\": 19990,\n  \"hsn\": \"6204\",\n  \"sizes\": [\"S\", \"M\", \"L\", \"XL\", \"XXL\", \"XXXL\"],\n  \"description\": \"A fluid silk gown from the Spring 2027 collection.\",\n  \"bestseller\": false,\n  \"order\": 10,\n  \"colors\": [],\n  \"defaultColor\": \"\"\n}" },
+          { type: "code", label: "Example catalogue/spring-2027/silk-gown/meta.json", code: "{\n  \"name\": \"Silk Gown\",\n  \"category\": \"womenswear\",\n  \"classification\": \"partywear\",\n  \"collection\": \"spring-2027\",\n  \"priceInr\": 19990,\n  \"hsn\": \"6204\",\n  \"sizes\": [\"S\", \"M\", \"L\", \"XL\", \"XXL\", \"XXXL\"],\n  \"description\": \"A fluid silk gown from the Spring 2027 collection.\",\n  \"bestseller\": false,\n  \"order\": 10,\n  \"colors\": [],\n  \"defaultColor\": \"\"\n}" },
           { type: "note", tone: "info", text: "priceInr is entered as whole rupees. The generator converts it to paise internally. If the product belongs to a collection, it inherits that collection's releaseDate unless the product supplies its own." },
           { type: "note", tone: "info", text: "You can keep one meta.json template for every product. Leave colors as an empty array and defaultColor as an empty string for a standard single-colour product; fill them in to offer colour variants. See the Product colour variants topic." },
         ],
@@ -170,13 +170,13 @@ export const adminHelpTopics: HelpTopic[] = [
         title: "Folder layout",
         blocks: [
           { type: "steps", items: [
-            "Inside catalogue/<product-slug>/, create one subfolder per colour, for example black/ and ivory/.",
+            "Inside the product folder, create one subfolder per colour, for example black/ and ivory/.",
             "Put each colour's photographs inside its own subfolder: cover.* plus optional 01.*, 02.*, and so on.",
             "Do not leave loose product images in the product root when using colours; images are read from the colour subfolders.",
             "Add a colors array and a defaultColor to meta.json.",
             "Run npm run catalogue -- --force and confirm the ok line reports the colour count.",
           ] },
-          { type: "code", label: "Example catalogue/silk-gown/meta.json with colours", code: "{\n  \"name\": \"Silk Gown\",\n  \"category\": \"womenswear\",\n  \"classification\": \"partywear\",\n  \"collection\": \"spring-2027\",\n  \"priceInr\": 19990,\n  \"hsn\": \"6204\",\n  \"sizes\": [\"S\", \"M\", \"L\", \"XL\"],\n  \"description\": \"A fluid silk gown from the Spring 2027 collection.\",\n  \"order\": 10,\n  \"colors\": [\n    { \"slug\": \"black\", \"name\": \"Noir Black\", \"hex\": \"#1a1a1a\" },\n    { \"slug\": \"ivory\", \"name\": \"Ivory\", \"hex\": \"#f5f1e6\" }\n  ],\n  \"defaultColor\": \"black\"\n}" },
+          { type: "code", label: "Example catalogue/spring-2027/silk-gown/meta.json with colours", code: "{\n  \"name\": \"Silk Gown\",\n  \"category\": \"womenswear\",\n  \"classification\": \"partywear\",\n  \"collection\": \"spring-2027\",\n  \"priceInr\": 19990,\n  \"hsn\": \"6204\",\n  \"sizes\": [\"S\", \"M\", \"L\", \"XL\"],\n  \"description\": \"A fluid silk gown from the Spring 2027 collection.\",\n  \"order\": 10,\n  \"colors\": [\n    { \"slug\": \"black\", \"name\": \"Noir Black\", \"hex\": \"#1a1a1a\" },\n    { \"slug\": \"ivory\", \"name\": \"Ivory\", \"hex\": \"#f5f1e6\" }\n  ],\n  \"defaultColor\": \"black\"\n}" },
           { type: "note", tone: "info", text: "By default each colour reads from a subfolder named after its slug. Add a folder value to a colour if the subfolder name differs from the slug." },
         ],
       },
@@ -219,7 +219,7 @@ export const adminHelpTopics: HelpTopic[] = [
           { type: "steps", items: [
             "Create catalogue/_collections/<collection-slug>/.",
             "Add meta.json and one landscape cover image named cover.*.",
-            "Assign products to it using the exact collection folder slug.",
+            "Create catalogue/<collection-slug>/ with the same name and put the collection's product folders inside it, each with \"collection\" set to that slug.",
             "Run npm run catalogue -- --force.",
             "Review /collections and /collections/<collection-slug>.",
           ] },
@@ -231,7 +231,7 @@ export const adminHelpTopics: HelpTopic[] = [
         title: "Remove a collection",
         blocks: [
           { type: "steps", items: [
-            "Remove or reassign every product that references the collection slug.",
+            "Delete catalogue/<slug>/ with its products, or move each product to another collection folder and change its \"collection\" to match.",
             "Delete the entire catalogue/_collections/<slug>/ folder.",
             "Run npm run catalogue -- --force.",
             "Confirm the generator prints rm for the old generated cover and no old slug remains in lib/data/collections.ts.",
@@ -249,7 +249,7 @@ export const adminHelpTopics: HelpTopic[] = [
     sections: [
       {
         blocks: [
-          { type: "text", text: "To edit a product, change its catalogue/<slug>/meta.json or source images and regenerate. To delete it, delete the entire source folder and regenerate. Leaving meta.json without an image causes the generator to fail rather than publishing an image-less page." },
+          { type: "text", text: "To edit a product, change its catalogue/<collection-slug>/<slug>/meta.json or source images and regenerate. To delete it, delete the entire source folder and regenerate. Leaving meta.json without an image causes the generator to fail rather than publishing an image-less page." },
           { type: "steps", items: [
             "Make changes only under catalogue/.",
             "Run npm run catalogue -- --force.",

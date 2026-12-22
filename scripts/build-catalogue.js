@@ -193,7 +193,7 @@ function readMeta(slug, dir, taxonomy, collections) {
       if (!SLUG_RE.test(folder)) fail(`${slug}: color "${c.slug}" folder "${folder}" must be lowercase letters, numbers and hyphens`)
       const folderPath = path.join(dir, folder)
       if (!fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory())
-        fail(`${slug}: color "${c.slug}" needs an image subfolder at catalogue/${slug}/${folder}/`)
+        fail(`${slug}: color "${c.slug}" needs an image subfolder at ${path.relative(ROOT, folderPath).split(path.sep).join("/")}/`)
       const nameKey = c.name.trim().toLowerCase()
       if (seenSlug.has(c.slug)) fail(`${slug}: duplicate color slug "${c.slug}"`)
       if (seenFolder.has(folder)) fail(`${slug}: duplicate color folder "${folder}"`)
@@ -296,9 +296,37 @@ async function encodeVariant(srcDir, label, itemDir, thumbDir, prefix) {
   return { images, coverImage: webPath(coverOut), coverThumbnail: webPath(coverThumbOut), encoded }
 }
 
-async function buildProduct(slug, taxonomy, collections) {
-  const dir = path.join(SOURCE_DIR, slug)
+function findProducts(collectionSlugs) {
+  const found = []
+  const visible = (e) => e.isDirectory() && !e.name.startsWith(".") && !e.name.startsWith("_")
+  for (const e of fs.readdirSync(SOURCE_DIR, { withFileTypes: true }).filter(visible)) {
+    const dir = path.join(SOURCE_DIR, e.name)
+    if (fs.existsSync(path.join(dir, "meta.json"))) {
+      found.push({ slug: e.name, dir, folder: null })
+      continue
+    }
+    if (!collectionSlugs.includes(e.name))
+      fail(`catalogue/${e.name}/ has no meta.json and is not named after a collection in catalogue/_collections/`)
+    for (const c of fs.readdirSync(dir, { withFileTypes: true }).filter(visible)) {
+      found.push({ slug: c.name, dir: path.join(dir, c.name), folder: e.name })
+    }
+  }
+  const seen = new Map()
+  for (const p of found) {
+    if (seen.has(p.slug)) fail(`Product folder "${p.slug}" appears twice: ${path.relative(ROOT, seen.get(p.slug))} and ${path.relative(ROOT, p.dir)}`)
+    seen.set(p.slug, p.dir)
+  }
+  return found.sort((a, b) => a.slug.localeCompare(b.slug))
+}
+
+async function buildProduct({ slug, dir, folder }, taxonomy, collections) {
   const meta = readMeta(slug, dir, taxonomy, collections)
+  if (folder !== meta.collection)
+    fail(
+      folder
+        ? `${slug}: the folder is in catalogue/${folder}/, so "collection" must be "${folder}" (it is ${meta.collection ? `"${meta.collection}"` : "empty"})`
+        : `${slug}: "collection" is "${meta.collection}", so move the folder into catalogue/${meta.collection}/`
+    )
 
   const itemRoot = path.join(ITEMS_DIR, slug)
   const thumbRoot = path.join(THUMBS_DIR, slug)
@@ -469,11 +497,8 @@ async function main() {
     ? fs.readdirSync(COLLECTIONS_SRC, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).map((e) => e.name).sort()
     : []
 
-  const productSlugs = fs
-    .readdirSync(SOURCE_DIR, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith(".") && !e.name.startsWith("_"))
-    .map((e) => e.name)
-    .sort()
+  const productDirs = findProducts(collectionSlugs)
+  const productSlugs = productDirs.map((p) => p.slug)
 
   console.log(`\nBuilding catalogue: ${collectionSlugs.length} collection(s), ${productSlugs.length} product(s)${force ? " (force)" : ""}\n`)
 
@@ -483,7 +508,7 @@ async function main() {
   collections.sort((a, b) => a.order - b.order || b.releaseDate.localeCompare(a.releaseDate))
 
   const products = []
-  for (const slug of productSlugs) products.push(await buildProduct(slug, taxonomy, collectionMap))
+  for (const p of productDirs) products.push(await buildProduct(p, taxonomy, collectionMap))
 
   const names = new Map()
   for (const p of products) {

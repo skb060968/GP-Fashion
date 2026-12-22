@@ -22,8 +22,8 @@ describe("priceBreakdown", () => {
 
   it("matches the costPriceInr written by fill-gst into every product meta.json", () => {
     for (const product of getAllProducts()) {
-      const file = path.join(__dirname, "../../../catalogue", product.slug, "meta.json")
-      if (!fs.existsSync(file)) continue
+      const file = path.join(__dirname, "../../../catalogue", ...(product.collection ? [product.collection] : []), product.slug, "meta.json")
+      expect(fs.existsSync(file), file).toBe(true)
       const meta = JSON.parse(fs.readFileSync(file, "utf8"))
       const b = priceBreakdown(product.price)
       expect({ slug: product.slug, base: Math.round(meta.basePriceInr * 100), gst: Math.round(meta.gstInr * 100), cost: Math.round(meta.costPriceInr * 100) })

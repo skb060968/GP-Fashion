@@ -73,18 +73,22 @@ function fill(slug, original) {
 }
 
 function main() {
-  const slugs = fs
-    .readdirSync(SOURCE_DIR, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith("_") && !e.name.startsWith("."))
-    .map((e) => e.name)
-    .sort()
+  const visible = (e) => e.isDirectory() && !e.name.startsWith("_") && !e.name.startsWith(".")
+  const folders = []
+  for (const e of fs.readdirSync(SOURCE_DIR, { withFileTypes: true }).filter(visible)) {
+    const dir = path.join(SOURCE_DIR, e.name)
+    if (fs.existsSync(path.join(dir, "meta.json"))) folders.push({ slug: e.name, dir })
+    else for (const c of fs.readdirSync(dir, { withFileTypes: true }).filter(visible)) folders.push({ slug: c.name, dir: path.join(dir, c.name) })
+  }
+  folders.sort((a, b) => a.slug.localeCompare(b.slug))
+  const slugs = folders.map((f) => f.slug)
 
   let changed = 0
   let errors = 0
   const noPattern = []
 
-  for (const slug of slugs) {
-    const file = path.join(SOURCE_DIR, slug, "meta.json")
+  for (const { slug, dir } of folders) {
+    const file = path.join(dir, "meta.json")
     if (!fs.existsSync(file)) {
       console.log(`skip   ${slug}  (no meta.json)`)
       continue
