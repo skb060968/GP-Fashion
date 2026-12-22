@@ -1,0 +1,19 @@
+{
+  "name": "Petal Princess Dress",
+  "category": "womenswear",
+  "classification": "dresses-gowns",
+  "collection": "the-lovers-game",
+  "priceInr": 6990,
+  "basePriceInr": 5923.73,
+  "gstRate": 18,
+  "gstInr": 1066.27,
+  "costPriceInr": 4738.98,
+  "hsn": "6204",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "Sculpted red satin mini dress featuring an intricately embellished 3D rose bodice and a voluminous flared skirt\nComponents: Dress\nSurface: 3D rosette embroidery\nFabric: Liquid Silk Satin, Net",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "strapless", "options": { "sp-front": "seamed" } }
+}

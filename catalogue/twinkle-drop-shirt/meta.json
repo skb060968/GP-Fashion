@@ -13,7 +13,9 @@
   "description": "A statement party shirt featuring a subtle twinkle finish\nComponents: Shirt\nSurface: Foil print\nFabric: Lycra",
   "bestseller": false,
   "order": 10,
-  "colors": [],
-  "defaultColor": "",
+  "colors": [{ "slug": "black", "name": "Black", "hex": "#000000" }, 
+             { "slug": "sky-blue", "name": "Sky Blue", "hex": "#C2E6F5" },
+             { "slug": "plum", "name": "Plum", "hex": "#7E3860" }],
+  "defaultColor": "plum",
   "pattern": { "garment": "shirt", "options": { "shirt-sleeve": "full" } }
 }

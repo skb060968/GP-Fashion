@@ -625,6 +625,71 @@ export const products: Product[] = [
     "defaultColor": "caramel"
   },
   {
+    "slug": "lovers-code-shirt",
+    "name": "Lover's Code Shirt",
+    "category": "menswear",
+    "classification": "shirts",
+    "collection": "the-lovers-game",
+    "releaseDate": "2026-12-15",
+    "description": "Classic dagger collar signature crush satin foil shirt\nComponents: Shirt\nSurface: Foil Print\nFabric: Crush Satin",
+    "care": null,
+    "price": 499000,
+    "hsn": "6205",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "shirt",
+      "name": "Shirt (dress shirt)",
+      "options": {
+        "shirt-sleeve": "full"
+      }
+    },
+    "images": [
+      "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp",
+      "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-1.webp",
+      "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-2.webp",
+      "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-3.webp"
+    ],
+    "coverImage": "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp",
+    "colors": [
+      {
+        "slug": "black",
+        "name": "Black",
+        "hex": "#131311",
+        "images": [
+          "/images/shop/items/lovers-code-shirt/black/lovers-code-shirt-black-cover.webp",
+          "/images/shop/items/lovers-code-shirt/black/lovers-code-shirt-black-1.webp",
+          "/images/shop/items/lovers-code-shirt/black/lovers-code-shirt-black-2.webp",
+          "/images/shop/items/lovers-code-shirt/black/lovers-code-shirt-black-3.webp"
+        ],
+        "coverImage": "/images/shop/items/lovers-code-shirt/black/lovers-code-shirt-black-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/lovers-code-shirt/black/lovers-code-shirt-black-cover.webp"
+      },
+      {
+        "slug": "champagne",
+        "name": "Champagne",
+        "hex": "#f7e7ce",
+        "images": [
+          "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp",
+          "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-1.webp",
+          "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-2.webp",
+          "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-3.webp"
+        ],
+        "coverImage": "/images/shop/items/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/lovers-code-shirt/champagne/lovers-code-shirt-champagne-cover.webp"
+      }
+    ],
+    "defaultColor": "champagne"
+  },
+  {
     "slug": "midnight-affair-dual-pocket-shirt",
     "name": "Midnight Affair Dual Pocket Shirt",
     "category": "menswear",
@@ -685,6 +750,42 @@ export const products: Product[] = [
       }
     ],
     "defaultColor": "red"
+  },
+  {
+    "slug": "petal-prince-jacket",
+    "name": "Petal Prince Jacket",
+    "category": "menswear",
+    "classification": "outerwear",
+    "collection": "the-lovers-game",
+    "releaseDate": "2026-12-15",
+    "description": "Exquisitely crafted net jacket featuring sculptural 3D rose detailing\nComponents: Jacket\nSurface: 3D rosette embroidery\nFabric: Floral Net",
+    "care": null,
+    "price": 799000,
+    "hsn": "6203",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "men",
+      "garment": "bomber",
+      "name": "Bomber jacket (rib bands, zip front)",
+      "options": {}
+    },
+    "images": [
+      "/images/shop/items/petal-prince-jacket/petal-prince-jacket-cover.webp",
+      "/images/shop/items/petal-prince-jacket/petal-prince-jacket-1.webp",
+      "/images/shop/items/petal-prince-jacket/petal-prince-jacket-2.webp",
+      "/images/shop/items/petal-prince-jacket/petal-prince-jacket-3.webp"
+    ],
+    "coverImage": "/images/shop/items/petal-prince-jacket/petal-prince-jacket-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/petal-prince-jacket/petal-prince-jacket-cover.webp",
+    "colors": [],
+    "defaultColor": null
   },
   {
     "slug": "rib-knit-henley",
@@ -890,16 +991,56 @@ export const products: Product[] = [
       }
     },
     "images": [
-      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
-      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-1.webp",
-      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-2.webp",
-      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-3.webp",
-      "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-4.webp"
+      "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp",
+      "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-1.webp",
+      "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-2.webp",
+      "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-3.webp",
+      "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-4.webp"
     ],
-    "coverImage": "/images/shop/items/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
-    "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/twinkle-drop-shirt-cover.webp",
-    "colors": [],
-    "defaultColor": null
+    "coverImage": "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp",
+    "colors": [
+      {
+        "slug": "black",
+        "name": "Black",
+        "hex": "#000000",
+        "images": [
+          "/images/shop/items/twinkle-drop-shirt/black/twinkle-drop-shirt-black-cover.webp",
+          "/images/shop/items/twinkle-drop-shirt/black/twinkle-drop-shirt-black-1.webp",
+          "/images/shop/items/twinkle-drop-shirt/black/twinkle-drop-shirt-black-2.webp",
+          "/images/shop/items/twinkle-drop-shirt/black/twinkle-drop-shirt-black-3.webp"
+        ],
+        "coverImage": "/images/shop/items/twinkle-drop-shirt/black/twinkle-drop-shirt-black-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/black/twinkle-drop-shirt-black-cover.webp"
+      },
+      {
+        "slug": "sky-blue",
+        "name": "Sky Blue",
+        "hex": "#c2e6f5",
+        "images": [
+          "/images/shop/items/twinkle-drop-shirt/sky-blue/twinkle-drop-shirt-sky-blue-cover.webp",
+          "/images/shop/items/twinkle-drop-shirt/sky-blue/twinkle-drop-shirt-sky-blue-1.webp",
+          "/images/shop/items/twinkle-drop-shirt/sky-blue/twinkle-drop-shirt-sky-blue-2.webp"
+        ],
+        "coverImage": "/images/shop/items/twinkle-drop-shirt/sky-blue/twinkle-drop-shirt-sky-blue-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/sky-blue/twinkle-drop-shirt-sky-blue-cover.webp"
+      },
+      {
+        "slug": "plum",
+        "name": "Plum",
+        "hex": "#7e3860",
+        "images": [
+          "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp",
+          "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-1.webp",
+          "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-2.webp",
+          "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-3.webp",
+          "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-4.webp"
+        ],
+        "coverImage": "/images/shop/items/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp",
+        "coverThumbnail": "/images/shop/thumbnails/twinkle-drop-shirt/plum/twinkle-drop-shirt-plum-cover.webp"
+      }
+    ],
+    "defaultColor": "plum"
   },
   {
     "slug": "vivienne-suit",
@@ -1090,6 +1231,45 @@ export const products: Product[] = [
     ],
     "coverImage": "/images/shop/items/midnight-halter-gown/midnight-halter-gown-cover.webp",
     "coverThumbnail": "/images/shop/thumbnails/midnight-halter-gown/midnight-halter-gown-cover.webp",
+    "colors": [],
+    "defaultColor": null
+  },
+  {
+    "slug": "petal-princess-dress",
+    "name": "Petal Princess Dress",
+    "category": "womenswear",
+    "classification": "dresses-gowns",
+    "collection": "the-lovers-game",
+    "releaseDate": "2026-12-15",
+    "description": "Sculpted red satin mini dress featuring an intricately embellished 3D rose bodice and a voluminous flared skirt\nComponents: Dress\nSurface: 3D rosette embroidery\nFabric: Liquid Silk Satin, Net",
+    "care": null,
+    "price": 699000,
+    "hsn": "6204",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "order": 10,
+    "pattern": {
+      "app": "women",
+      "garment": "strapless",
+      "name": "Strapless princess bodice",
+      "options": {
+        "sp-front": "seamed"
+      }
+    },
+    "images": [
+      "/images/shop/items/petal-princess-dress/petal-princess-dress-cover.webp",
+      "/images/shop/items/petal-princess-dress/petal-princess-dress-1.webp",
+      "/images/shop/items/petal-princess-dress/petal-princess-dress-2.webp",
+      "/images/shop/items/petal-princess-dress/petal-princess-dress-3.webp",
+      "/images/shop/items/petal-princess-dress/petal-princess-dress-4.webp"
+    ],
+    "coverImage": "/images/shop/items/petal-princess-dress/petal-princess-dress-cover.webp",
+    "coverThumbnail": "/images/shop/thumbnails/petal-princess-dress/petal-princess-dress-cover.webp",
     "colors": [],
     "defaultColor": null
   },

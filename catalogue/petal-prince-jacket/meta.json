@@ -1,0 +1,19 @@
+{
+  "name": "Petal Prince Jacket",
+  "category": "menswear",
+  "classification": "outerwear",
+  "collection": "the-lovers-game",
+  "priceInr": 7990,
+  "basePriceInr": 6771.19,
+  "gstRate": 18,
+  "gstInr": 1218.81,
+  "costPriceInr": 5416.95,
+  "hsn": "6203",
+  "sizes": ["S", "M", "L", "XL"],
+  "description": "Exquisitely crafted net jacket featuring sculptural 3D rose detailing\nComponents: Jacket\nSurface: 3D rosette embroidery\nFabric: Floral Net",
+  "bestseller": false,
+  "order": 10,
+  "colors": [],
+  "defaultColor": "",
+  "pattern": { "garment": "bomber" }
+}
