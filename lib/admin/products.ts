@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { categoryMeta, getAllProducts, getClassification } from "@/lib/data/categories"
+import { categoryMeta, getAllProducts, getClassification, getCollections } from "@/lib/data/categories"
 import { priceBreakdown, type PriceBreakdown } from "@/lib/gst/pricing"
 import type { OrderStatus } from "@prisma/client"
 
@@ -13,6 +13,7 @@ export type AdminProduct = {
   name: string
   category: string
   classification: string
+  collection: { slug: string; name: string } | null
   price: number
   breakdown: PriceBreakdown
   coverThumbnail: string
@@ -58,6 +59,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
   const hiddenAt = new Map(hiddenRows.map((row) => [row.slug, row.hiddenAt.toISOString()]))
   const soldOutAt = new Map(soldOutRows.map((row) => [row.slug, row.soldOutAt.toISOString()]))
   const waiting = new Map(waitingRows.map((row) => [row.slug, row._count._all]))
+  const collectionName = new Map(getCollections().map((c) => [c.slug, c.name]))
 
   return getAllProducts().map((product) => {
     const status: ProductStatus = hiddenAt.has(product.slug) ? "HIDDEN" : soldOutAt.has(product.slug) ? "SOLD_OUT" : "AVAILABLE"
@@ -66,6 +68,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       name: product.name,
       category: categoryMeta[product.category].title,
       classification: getClassification(product.classification)?.title ?? product.classification,
+      collection: product.collection ? { slug: product.collection, name: collectionName.get(product.collection) ?? product.collection } : null,
       price: product.price,
       breakdown: priceBreakdown(product.price),
       coverThumbnail: product.coverThumbnail,

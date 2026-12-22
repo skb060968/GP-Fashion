@@ -41,6 +41,8 @@ const CONSEQUENCES: Record<Exclude<ProductStatus, "AVAILABLE">, string[]> = {
 
 type Pending = { product: AdminProduct; to: ProductStatus }
 
+const NO_COLLECTION = "__none"
+
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
 }
@@ -55,6 +57,7 @@ export default function ProductsClient() {
   const [flash, setFlash] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>("all")
   const [search, setSearch] = useState("")
+  const [collection, setCollection] = useState<string>("all")
   const [busy, setBusy] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
   const [usage, setUsage] = useState<ProductUsage | null>(null)
@@ -74,18 +77,32 @@ export default function ProductsClient() {
     load()
   }, [load])
 
-  const counts = useMemo(() => {
+  const collectionOptions = useMemo(() => {
     const list = products ?? []
-    const by = (s: ProductStatus) => list.filter((p) => p.status === s).length
-    return { all: list.length, AVAILABLE: by("AVAILABLE"), SOLD_OUT: by("SOLD_OUT"), HIDDEN: by("HIDDEN") }
+    const seen = new Map<string, string>()
+    for (const p of list) if (p.collection && !seen.has(p.collection.slug)) seen.set(p.collection.slug, p.collection.name)
+    return { named: [...seen].map(([slug, name]) => ({ slug, name })), hasNone: list.some((p) => !p.collection) }
   }, [products])
+
+  const inCollection = useMemo(
+    () => (products ?? []).filter((p) => collection === "all" || (collection === NO_COLLECTION ? !p.collection : p.collection?.slug === collection)),
+    [products, collection]
+  )
+
+  const counts = useMemo(() => {
+    const by = (s: ProductStatus) => inCollection.filter((p) => p.status === s).length
+    return { all: inCollection.length, AVAILABLE: by("AVAILABLE"), SOLD_OUT: by("SOLD_OUT"), HIDDEN: by("HIDDEN") }
+  }, [inCollection])
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return (products ?? [])
+    return inCollection
       .filter((p) => filter === "all" || p.status === filter)
       .filter((p) => !q || p.name.toLowerCase().includes(q) || p.slug.includes(q))
-  }, [products, filter, search])
+  }, [inCollection, filter, search])
+
+  const collectionLabel =
+    collection === "all" ? "" : collection === NO_COLLECTION ? "No collection" : collectionOptions.named.find((c) => c.slug === collection)?.name ?? collection
 
   const patchRow = (slug: string, patch: Partial<AdminProduct>) =>
     setProducts((list) => list?.map((p) => (p.slug === slug ? { ...p, ...patch } : p)) ?? null)
@@ -185,7 +202,7 @@ export default function ProductsClient() {
     <>
       <AdminPageHeader
         title="Products"
-        description={products ? `${counts.AVAILABLE} available · ${counts.SOLD_OUT} sold out · ${counts.HIDDEN} hidden` : undefined}
+        description={products ? `${collectionLabel ? `${collectionLabel}: ` : ""}${counts.AVAILABLE} available · ${counts.SOLD_OUT} sold out · ${counts.HIDDEN} hidden` : undefined}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -208,6 +225,25 @@ export default function ProductsClient() {
             )
           })}
         </div>
+        {products && collectionOptions.named.length > 0 && (
+          <label className="relative">
+            <span className="sr-only">Collection</span>
+            <select
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+              aria-label="Filter by collection"
+              className={`${input} cursor-pointer pr-8`}
+            >
+              <option value="all">All collections</option>
+              {collectionOptions.named.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+              {collectionOptions.hasNone && <option value={NO_COLLECTION}>No collection</option>}
+            </select>
+          </label>
+        )}
         <label className="relative block min-w-[14rem] flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" strokeWidth={1.75} aria-hidden />
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name" aria-label="Search products" className={`${input} w-full pl-9`} />
@@ -229,11 +265,11 @@ export default function ProductsClient() {
           </ul>
         ) : shown.length === 0 ? (
           <EmptyRow
-            title={filter !== "all" && !search ? `No ${STATUS_LABEL[filter].toLowerCase()} products` : "No products match"}
+            title={filter !== "all" && !search ? `No ${STATUS_LABEL[filter].toLowerCase()} products${collectionLabel ? ` in ${collectionLabel}` : ""}` : "No products match"}
             hint={search ? "Try another search or filter." : undefined}
             action={
-              search || filter !== "all" ? (
-                <button type="button" onClick={() => { setSearch(""); setFilter("all") }} className={btn.secondary}>
+              search || filter !== "all" || collection !== "all" ? (
+                <button type="button" onClick={() => { setSearch(""); setFilter("all"); setCollection("all") }} className={btn.secondary}>
                   <X className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Clear
                 </button>
               ) : undefined
@@ -249,7 +285,7 @@ export default function ProductsClient() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="truncate text-xs text-black/55">
-                    {p.category} · {p.classification} · <span className="tabular-nums">{formatRupees(p.price)}</span>
+                    {p.category} · {p.classification}{p.collection ? ` · ${p.collection.name}` : ""} · <span className="tabular-nums">{formatRupees(p.price)}</span>
                   </p>
                   <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs tabular-nums text-black/55" data-testid="breakdown">
                     <span>Before GST {formatRupeesExact(p.breakdown.taxable)}</span>
