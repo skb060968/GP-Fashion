@@ -94,12 +94,12 @@ export const adminHelpTopics: HelpTopic[] = [
         blocks: [
           { type: "steps", items: [
             "Create catalogue/<collection-slug>/<product-slug>/ using lowercase letters, numbers, and hyphens. The first folder is named exactly like the collection's folder in catalogue/_collections/ and holds only that collection's pieces. A piece outside any collection goes straight in catalogue/<product-slug>/.",
-            "Create meta.json directly inside that folder.",
+            "Run npm run catalogue:new. It writes a meta.json into every dress folder that has none, with the collection, colours (from the colour folders), sizes and defaults filled in, and for a new collection folder also writes catalogue/_collections/<collection-slug>/meta.json. It never overwrites a file and flags folder names to fix. Fill in name, category, classification, priceInr, description and each colour's hex.",
             "Add cover.jpg, cover.png, or cover.webp as the main photograph.",
             "Add optional gallery photographs as 01.jpg, 02.jpg, 03.jpg, and so on.",
             "Confirm the classification slug exists in catalogue/taxonomy.json.",
             "Set \"collection\" in meta.json to the collection folder the product sits in. The build stops if they differ or if a product folder name is used twice.",
-            "Run npm run catalogue:gst to fill basePriceInr, gstRate, gstInr and costPriceInr from priceInr; it also lists products that still need a pattern.",
+            "Run npm run catalogue:gst to fill basePriceInr, gstRate, gstInr and costPriceInr from priceInr, and a blank hsn where the type settles it (men's shirts 6205, jackets and trousers 6203, women's dresses and trousers 6204, women's shirts 6206); it lists products that still need a pattern or an hsn.",
             "Run npm run catalogue -- --force and review every ok, warning, and rm line.",
           ] },
           { type: "code", label: "Example catalogue/spring-2027/silk-gown/meta.json", code: "{\n  \"name\": \"Silk Gown\",\n  \"category\": \"womenswear\",\n  \"classification\": \"partywear\",\n  \"collection\": \"spring-2027\",\n  \"priceInr\": 19990,\n  \"hsn\": \"6204\",\n  \"sizes\": [\"S\", \"M\", \"L\", \"XL\", \"XXL\", \"XXXL\"],\n  \"description\": \"A fluid silk gown from the Spring 2027 collection.\",\n  \"bestseller\": false,\n  \"order\": 10,\n  \"colors\": [],\n  \"defaultColor\": \"\"\n}" },

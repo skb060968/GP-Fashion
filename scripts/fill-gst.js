@@ -9,6 +9,10 @@ const GST_RATE = 18
 const PROFIT_PERCENT = require("../lib/data/pricing.json").profitPercent
 const FIELDS = ["basePriceInr", "gstRate", "gstInr", "costPriceInr"]
 const VALUE = String.raw`-?[0-9][0-9.eE+-]*|null|"[^"]*"`
+const HSN_BY_TYPE = {
+  menswear: { shirts: "6205", "tops-shirts": "6205", outerwear: "6203", bottoms: "6203" },
+  womenswear: { "dresses-gowns": "6204", bottoms: "6204", shirts: "6206", "tops-shirts": "6206" },
+}
 
 const checkOnly = process.argv.includes("--check")
 
@@ -64,12 +68,28 @@ function fill(slug, original) {
     out = next
   }
 
+  let hsnSet = null
+  const hsnBlank = meta.hsn === undefined || meta.hsn === null || meta.hsn === ""
+  const hsnWanted = HSN_BY_TYPE[meta.category]?.[meta.classification]
+  if (hsnBlank && hsnWanted) {
+    const re = /("hsn"\s*:\s*)(null|"[^"]*")/
+    if (re.test(out)) out = out.replace(re, `$1"${hsnWanted}"`)
+    else {
+      const next = insertAfter(out, "costPriceInr", "hsn", `"${hsnWanted}"`, eol)
+      if (!next) return { error: `could not add "hsn"` }
+      out = next
+    }
+    hsnSet = hsnWanted
+  }
+
   const check = JSON.parse(out)
   for (const key of FIELDS) {
     if (Math.round(check[key] * 100) !== Math.round(Number(want[key]) * 100)) return { error: `could not set "${key}"` }
   }
+  if (hsnSet && check.hsn !== hsnSet) return { error: `could not set "hsn"` }
 
-  return { out, meta, want, missing }
+  const corrected = FIELDS.some((k) => meta[k] !== undefined && Math.round(Number(meta[k]) * 100) !== Math.round(Number(want[k]) * 100))
+  return { out, meta, want, missing, corrected, hsnSet, needsHsn: hsnBlank && !hsnWanted }
 }
 
 function main() {
@@ -86,6 +106,7 @@ function main() {
   let changed = 0
   let errors = 0
   const noPattern = []
+  const noHsn = []
 
   for (const { slug, dir } of folders) {
     const file = path.join(dir, "meta.json")
@@ -101,6 +122,7 @@ function main() {
       continue
     }
     if (r.meta.category !== "accessories" && !(r.meta.pattern && r.meta.pattern.garment)) noPattern.push(slug)
+    if (r.needsHsn) noHsn.push(slug)
 
     const label = `${slug.padEnd(36)} ₹${r.meta.priceInr.toLocaleString("en-IN")} = ${r.want.basePriceInr} + ${r.want.gstInr} GST, cost ${r.want.costPriceInr}`
     if (r.out === text) {
@@ -108,7 +130,11 @@ function main() {
       continue
     }
     changed++
-    const note = r.missing.length > 0 ? `added ${r.missing.join(", ")}` : "corrected"
+    const parts = []
+    if (r.missing.length > 0) parts.push(`added ${r.missing.join(", ")}`)
+    if (r.hsnSet) parts.push(`hsn ${r.hsnSet}`)
+    if (r.corrected) parts.push("corrected")
+    const note = parts.join("; ")
     if (checkOnly) {
       console.log(`needs  ${label}  (${note})`)
     } else {
@@ -122,6 +148,9 @@ function main() {
   console.log(`costPriceInr = basePriceInr / ${(1 + PROFIT_PERCENT / 100).toFixed(2)} (${PROFIT_PERCENT}% profit on cost)`)
   if (noPattern.length > 0) {
     console.log(`No pattern yet (choose the nearest MeasureApp draft): ${noPattern.join(", ")}`)
+  }
+  if (noHsn.length > 0) {
+    console.log(`No hsn yet (the type does not settle it; 6203 men's suits, jackets, trousers, 6204 women's dresses, skirts, trousers, 6205 men's shirts, 6206 women's shirts and blouses): ${noHsn.join(", ")}`)
   }
   if (errors > 0 || (checkOnly && changed > 0)) process.exit(1)
 }
