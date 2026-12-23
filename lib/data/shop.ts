@@ -1321,7 +1321,7 @@ export const products: Product[] = [
     "releaseDate": "2026-12-15",
     "description": "A backless floor-length princess satin dress with a sculpted bodice and flowing silhouette\nComponents: Dress\nSurface: Plain\nFabric: Silk Satin",
     "care": null,
-    "price": 499000,
+    "price": 699000,
     "hsn": "6204",
     "sizes": [
       "S",
