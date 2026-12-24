@@ -403,7 +403,7 @@ export const products: Product[] = [
     "releaseDate": "2026-11-25",
     "description": "Ornate Statement Shirt in Champagne and Black, Intricately Embellished with Baroque-Inspired Motifs\nComponents: Shirt\nSurface: Intricate Thread Embroidery, Sequin and Bead Embellishments\nFabric: imported organza and satin crepe",
     "care": null,
-    "price": 999000,
+    "price": 1099000,
     "hsn": "6205",
     "sizes": [
       "S",
