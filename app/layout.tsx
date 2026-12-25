@@ -37,7 +37,7 @@ export default async function RootLayout({
             </WishlistProvider>
           </CartProvider>
         </UserProvider>
-        <SiteAnalytics />
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   )
