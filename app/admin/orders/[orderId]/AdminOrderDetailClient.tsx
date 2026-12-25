@@ -24,7 +24,7 @@ import { categoryOf } from "@/lib/data/categories"
 import ChallansPanel, { type AdminChallan } from "@/components/admin/ChallansPanel"
 import CostsPanel from "@/components/admin/CostsPanel"
 import type { AdminPurchase } from "@/components/admin/PurchaseDialog"
-import { shippingBlock, shippingBlockMessage } from "@/lib/jobwork/challan"
+import { piecesWithoutChallan, shippingBlock, shippingBlockMessage, withoutChallanNote } from "@/lib/jobwork/challan"
 import { challanItems } from "@/lib/jobwork/items"
 
 type Order = {
@@ -225,11 +225,12 @@ export default function AdminOrderDetailClient() {
   const history = [...order.history].sort((x, y) => new Date(y.changedAt).getTime() - new Date(x.changedAt).getTime())
   const unconfirmedMtm = order.items.filter((i) => isSnapshot(i.measurements) && !i.measurementsConfirmedAt).length
   const shipBlock = shippingBlock(challanItems(order.items), order.challans)
+  const noChallan = piecesWithoutChallan(challanItems(order.items), order.challans)
   const blockReason = (t: Transition) =>
     t.to === "PROCESSING" && unconfirmedMtm > 0
       ? "Confirm the made-to-measure measurements first"
       : t.to === "SHIPPED" && shipBlock
-        ? "Every piece must be back from the tailor first"
+        ? "The pieces sent to the tailor must be back first"
         : undefined
 
   return (
@@ -293,6 +294,9 @@ export default function AdminOrderDetailClient() {
             )}
             {transitions.some((t) => t.to === "SHIPPED") && shipBlock && (
               <p className="mt-4 rounded-md bg-amber-50 p-3 font-jost text-sm text-amber-900">{shippingBlockMessage(shipBlock)}</p>
+            )}
+            {transitions.some((t) => t.to === "SHIPPED") && !shipBlock && noChallan.length > 0 && (
+              <p className="mt-4 rounded-md bg-stone-100 p-3 font-jost text-sm text-black/75" data-testid="no-challan-note">{withoutChallanNote(noChallan)}</p>
             )}
             {transitions.some((t) => t.to === "SHIPPED") && !shipBlock && !order.invoiceNumber && (
               <p className="mt-4 rounded-md bg-stone-100 p-3 font-jost text-sm text-black/75">

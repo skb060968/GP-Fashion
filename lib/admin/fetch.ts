@@ -1,7 +1,7 @@
 
 
 export class AdminApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public fields: Record<string, string> = {}) {
     super(message)
   }
 }
@@ -19,7 +19,8 @@ export async function adminFetch<T = unknown>(input: string, init?: RequestInit)
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new AdminApiError(res.status, data?.error || `Request failed (${res.status})`)
+    const fields = data?.fields && typeof data.fields === "object" ? (data.fields as Record<string, string>) : {}
+    throw new AdminApiError(res.status, data?.error || `Request failed (${res.status})`, fields)
   }
 
   const text = await res.text()

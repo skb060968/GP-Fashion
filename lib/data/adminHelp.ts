@@ -539,22 +539,23 @@ export const adminHelpTopics: HelpTopic[] = [
     keywords: ["tailor", "job work", "jobwork", "challan", "delivery challan", "fabric", "itc-04", "itc04", "e-way bill", "eway", "stitching", "lining", "trims"],
     sections: [
       {
-        title: "Why every order needs a challan",
+        title: "When an order needs a challan",
         blocks: [
-          { type: "text", text: "There is no stock: fabric is bought for each order in the business name and sent to a tailor to stitch. The fabric stays the business's property while it is with the tailor, so it moves on a job work delivery challan, not on an invoice, and no GST is charged on the movement. This applies to standard sizes and made to measure alike, and to tailors in Delhi as well as other states. Accessories are not sent to tailors and need no challan." },
-          { type: "note", tone: "warning", text: "An order cannot be marked shipped until every piece in it (other than accessories) has been on a challan that is marked received back. An unregistered tailor cannot send pieces straight to the customer, so they always come back to the studio first." },
+          { type: "text", text: "Fabric bought in the business name and sent to a tailor to stitch stays the business's property while it is with the tailor, so it moves on a job work delivery challan, not on an invoice, and no GST is charged on the movement. This applies to standard sizes and made to measure alike, and to tailors in Delhi as well as other states. A piece made in the studio, or already made, needs no challan, and accessories never do." },
+          { type: "note", tone: "info", text: "A challan is not required to ship. Pieces not on a challan are listed on the order page as a reminder, and the order can still be marked shipped." },
+          { type: "note", tone: "warning", text: "Once a challan is issued, the order cannot be marked shipped until that challan is marked received back (or cancelled, if it was issued by mistake). An unregistered tailor cannot send pieces straight to the customer, so they always come back to the studio first." },
         ],
       },
       {
-        title: "Each order",
+        title: "Each order sent to a tailor",
         blocks: [
           { type: "steps", items: [
-            "Add the tailor once on Admin > Tailors: name, workshop address, state and, only if they are registered, their GSTIN.",
+            "Add the tailor once on Admin > Tailors: name, workshop address, state and, only if they are registered, their GSTIN. The mobile number is optional and can be typed with spaces, +91 or a leading 0; if a field is wrong, the message appears under that field.",
             "Start processing the order. Buy the fabric with the bill in the business name and GSTIN; the seller may deliver it straight to the tailor's address.",
             "On the order page, under Job work challans, choose New challan. Pick the tailor and the pieces they will make, and add one line for each material: main fabric, a second fabric, lining, trims. Enter the quantity, HSN code, the value from the purchase bill (without GST) and its GST rate.",
             "Issue the challan, download the PDF and print it. It has three copies: the original goes to the tailor, the duplicate travels with the goods, the triplicate stays with you.",
             "When the tailor sends the pieces back they fill in the Received back box on the original challan and return it with the pieces. On the order page choose Mark received back and copy what they wrote.",
-            "Once every piece is back, the order can be marked shipped as usual.",
+            "Once every challan on the order is received back, the order can be marked shipped as usual.",
           ] },
           { type: "note", tone: "info", text: "One order can have several challans, for example when two tailors make different pieces. A challan issued by mistake can be cancelled while it is still open; its number stays in the register, marked cancelled." },
           { type: "note", tone: "warning", text: "For a tailor in another state, an e-way bill is needed for sending the fabric and for the return, whatever the value. Generate it on the e-way bill portal using the challan number, and enter its number on the challan or when marking it received back." },

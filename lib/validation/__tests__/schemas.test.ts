@@ -5,6 +5,7 @@ import {
   addressSchema,
   updateStatusSchema,
   formatZodErrors,
+  tailorSchema,
 } from "../schemas";
 
 import { ORDER_STATUSES } from "@/lib/orders/transitions";
@@ -239,3 +240,33 @@ describe("Validation Schemas - Property Tests", () => {
     });
   });
 });
+
+describe("tailorSchema", () => {
+  const base = { name: "Ravi Tailors", phone: "", addressLine1: "12 Shahpur Jat", addressLine2: "", city: "New Delhi", stateCode: "07", pincode: "110049", gstin: "" }
+
+  it("accepts a mobile number typed with spaces, +91, 91 or a leading 0, and stores 10 digits", () => {
+    for (const phone of ["98765 43210", "+91 98765-43210", "919876543210", "09876543210", "(98765) 43210"]) {
+      const r = tailorSchema.safeParse({ ...base, phone })
+      expect(r.success, phone).toBe(true)
+      if (r.success) expect(r.data.phone).toBe("9876543210")
+    }
+    const empty = tailorSchema.safeParse(base)
+    expect(empty.success && empty.data.phone).toBe("")
+  })
+
+  it("rejects numbers that are not Indian mobiles", () => {
+    for (const phone of ["12345 67890", "98765", "011 2345 6789"]) {
+      const r = tailorSchema.safeParse({ ...base, phone })
+      expect(r.success, phone).toBe(false)
+      if (!r.success) expect(formatZodErrors(r.error).phone).toMatch(/10-digit mobile/)
+    }
+  })
+
+  it("accepts a pincode with a space and reports every wrong field", () => {
+    const ok = tailorSchema.safeParse({ ...base, pincode: "110 049" })
+    expect(ok.success && ok.data.pincode).toBe("110049")
+    const bad = tailorSchema.safeParse({ ...base, addressLine1: "abc", pincode: "1100", phone: "123" })
+    expect(bad.success).toBe(false)
+    if (!bad.success) expect(Object.keys(formatZodErrors(bad.error)).sort()).toEqual(["addressLine1", "phone", "pincode"])
+  })
+})

@@ -7,12 +7,14 @@ import {
   challanPieces,
   challanSlug,
   dueSoon,
+  piecesWithoutChallan,
   receivedDate,
   receivedNoteFor,
   returnDeadline,
   shippingBlock,
   shippingBlockMessage,
   taxSplit,
+  withoutChallanNote,
   type ChallanItem,
   type ChallanState,
   type LineInput,
@@ -94,21 +96,29 @@ describe("goods lines", () => {
 })
 
 describe("shipping block", () => {
-  it("blocks until every piece except accessories is on a challan received back", () => {
-    expect(shippingBlock([gown, belt], [])?.missing).toEqual([{ name: "Pink Petal Gown", missing: 2 }])
-    const open = [state("JW/26-27/001", [{ orderItemId: "a", quantity: 2 }])]
+  it("does not need a challan to ship", () => {
+    expect(shippingBlock([gown, shirt, belt], [])).toBeNull()
+    expect(piecesWithoutChallan([gown, shirt, belt], [])).toEqual([{ name: "Pink Petal Gown", missing: 2 }, { name: "Dark Romance Shirt", missing: 1 }])
+    expect(withoutChallanNote([{ name: "Pink Petal Gown", missing: 2 }])).toMatch(/^2 × Pink Petal Gown are not on a job work challan\..*can be shipped/)
+    expect(withoutChallanNote([{ name: "Dark Romance Shirt", missing: 1 }])).toMatch(/^1 × Dark Romance Shirt is not on a job work challan\. If a tailor is making it,/)
+  })
+  it("blocks while a challan is open and clears once it is received back", () => {
+    const open = [state("JW/26-27/001", [{ orderItemId: "a", quantity: 1 }])]
     const b = shippingBlock([gown, belt], open)!
-    expect(b).toEqual({ open: ["JW/26-27/001"], missing: [] })
+    expect(b).toEqual({ open: ["JW/26-27/001"] })
     expect(shippingBlockMessage(b)).toMatch(/Mark challan JW\/26-27\/001 received back/)
-    const back = [state("JW/26-27/001", [{ orderItemId: "a", quantity: 2 }], { receivedAt: new Date() })]
+    expect(piecesWithoutChallan([gown], open)).toEqual([{ name: "Pink Petal Gown", missing: 1 }])
+    const back = [state("JW/26-27/001", [{ orderItemId: "a", quantity: 1 }], { receivedAt: new Date() })]
     expect(shippingBlock([gown, belt], back)).toBeNull()
   })
   it("needs no challan for an order of accessories only", () => {
     expect(shippingBlock([belt], [])).toBeNull()
+    expect(piecesWithoutChallan([belt], [])).toEqual([])
   })
   it("ignores cancelled challans", () => {
     const cancelled = [state("JW/26-27/001", [{ orderItemId: "b", quantity: 1 }], { cancelledAt: new Date() })]
-    expect(shippingBlock([shirt], cancelled)).toEqual({ open: [], missing: [{ name: "Dark Romance Shirt", missing: 1 }] })
+    expect(shippingBlock([shirt], cancelled)).toBeNull()
+    expect(piecesWithoutChallan([shirt], cancelled)).toEqual([{ name: "Dark Romance Shirt", missing: 1 }])
   })
 })
 

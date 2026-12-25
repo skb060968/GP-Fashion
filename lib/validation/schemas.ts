@@ -130,19 +130,29 @@ export const adminOrderPatchSchema = z.union([
 
 const optionalText = (max: number, message: string) => z.string().trim().max(max, message).optional().or(z.literal(""));
 
+export function normaliseIndianMobile(input: string): string {
+  const digits = input.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits;
+}
+
 export const tailorSchema = z.object({
   name: z.string().trim().min(2, "Enter the tailor's name").max(80, "Name is too long"),
   phone: z
     .string()
-    .trim()
-    .regex(/^(\+91[\s-]?)?[6-9]\d{9}$/, "Enter a 10-digit mobile number")
+    .max(20, "Enter a 10-digit mobile number, for example 98765 43210")
     .optional()
-    .or(z.literal("")),
-  addressLine1: z.string().trim().min(5, "Enter the workshop address").max(200, "Address is too long"),
+    .transform((v) => normaliseIndianMobile(v ?? ""))
+    .refine((v) => v === "" || /^[6-9]\d{9}$/.test(v), "Enter a 10-digit mobile number, for example 98765 43210"),
+  addressLine1: z.string().trim().min(5, "Enter the workshop address (at least 5 characters)").max(200, "Address is too long"),
   addressLine2: optionalText(200, "Address is too long"),
   city: z.string().trim().min(2, "Enter the city").max(60, "City is too long"),
   stateCode: z.string().refine((code) => !!stateByCode(code), "Choose the state"),
-  pincode: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit pincode"),
+  pincode: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .refine((v) => /^\d{6}$/.test(v), "Enter the 6-digit pincode"),
   gstin: z
     .string()
     .transform(normaliseGstin)

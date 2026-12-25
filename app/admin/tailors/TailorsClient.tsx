@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Pencil, Plus } from "lucide-react"
 import { AdminPageHeader } from "@/components/admin/AdminShell"
 import { Alert, Card, Dialog, EmptyRow, Skeleton, btn, input } from "@/components/admin/ui"
-import { adminFetch } from "@/lib/admin/fetch"
+import { AdminApiError, adminFetch } from "@/lib/admin/fetch"
 import { INDIAN_STATES, placeOfSupplyLabel } from "@/lib/gst/states"
 import { business } from "@/lib/data/business"
 import { challanPiecesText, dueSoon, parsePieces, returnDeadline } from "@/lib/jobwork/challan"
@@ -179,11 +179,21 @@ export default function TailorsClient() {
 function TailorDialog({ id, initial, onClose, onSaved }: { id: string | null; initial: Form; onClose: () => void; onSaved: (name: string) => void }) {
   const [form, setForm] = useState<Form>(initial)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-  const set = (k: keyof Form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
+  const set = (k: keyof Form, v: string | boolean) => {
+    setForm((f) => ({ ...f, [k]: v }))
+    setFieldErrors((e) => {
+      if (!e[k]) return e
+      const next = { ...e }
+      delete next[k]
+      return next
+    })
+  }
 
   const submit = async () => {
     setError(null)
+    setFieldErrors({})
     setSaving(true)
     try {
       const saved = await adminFetch<{ name: string }>(id ? `/api/admin/tailors/${id}` : "/api/admin/tailors", {
@@ -193,16 +203,33 @@ function TailorDialog({ id, initial, onClose, onSaved }: { id: string | null; in
       })
       onSaved(saved.name)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save the tailor")
+      const fields = e instanceof AdminApiError ? e.fields : {}
+      setFieldErrors(fields)
+      const count = Object.keys(fields).length
+      setError(count > 1 ? `Check the ${count} fields marked below` : count === 1 ? "Check the field marked below" : e instanceof Error ? e.message : "Could not save the tailor")
     } finally {
       setSaving(false)
     }
   }
 
+  const fieldError = (k: keyof Form) =>
+    fieldErrors[k] ? (
+      <p id={`tailor-${k}-error`} className="mt-1 font-jost text-xs text-red-700">{fieldErrors[k]}</p>
+    ) : null
+
   const field = (k: keyof Form, text: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
       <label htmlFor={`tailor-${k}`} className={label}>{text}</label>
-      <input id={`tailor-${k}`} value={String(form[k])} onChange={(e) => set(k, e.target.value)} className={`${input} mt-2 w-full`} {...props} />
+      <input
+        id={`tailor-${k}`}
+        value={String(form[k])}
+        onChange={(e) => set(k, e.target.value)}
+        aria-invalid={fieldErrors[k] ? true : undefined}
+        aria-describedby={fieldErrors[k] ? `tailor-${k}-error` : undefined}
+        className={`${input} mt-2 w-full ${fieldErrors[k] ? "border-red-600" : ""}`}
+        {...props}
+      />
+      {fieldError(k)}
     </div>
   )
 
@@ -231,7 +258,7 @@ function TailorDialog({ id, initial, onClose, onSaved }: { id: string | null; in
         {field("addressLine2", "Address line 2 (optional)")}
         <div className="grid gap-4 sm:grid-cols-2">
           {field("city", "City")}
-          {field("pincode", "Pincode", { inputMode: "numeric", maxLength: 6 })}
+          {field("pincode", "Pincode", { inputMode: "numeric", maxLength: 7 })}
         </div>
         <div>
           <label htmlFor="tailor-state" className={label}>State</label>
@@ -240,6 +267,7 @@ function TailorDialog({ id, initial, onClose, onSaved }: { id: string | null; in
               <option key={s.code} value={s.code}>{s.name}</option>
             ))}
           </select>
+          {fieldError("stateCode")}
         </div>
         {field("gstin", "GSTIN (only if the tailor is registered)", { placeholder: "Leave empty if unregistered" })}
         {id && (

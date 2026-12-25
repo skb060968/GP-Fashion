@@ -159,25 +159,28 @@ export function dueSoon(c: Pick<ChallanState, "receivedAt" | "cancelledAt"> & { 
   return challanStatus(c) === "open" && now.getTime() >= returnDeadline(c.date).getTime() - DUE_SOON_DAYS * 86_400_000
 }
 
-export type ShippingBlock = { open: string[]; missing: { name: string; missing: number }[] }
+export type ShippingBlock = { open: string[] }
 
-export function shippingBlock(items: ChallanItem[], challans: ChallanState[]): ShippingBlock | null {
+export function shippingBlock(_items: ChallanItem[], challans: ChallanState[]): ShippingBlock | null {
   const open = challans.filter((c) => challanStatus(c) === "open").map((c) => c.number)
-  const onChallan = quantitiesOnChallans(challans)
-  const missing = items
-    .filter((i) => i.needsChallan)
-    .map((i) => ({ name: i.name, missing: i.quantity - (onChallan.get(i.id) ?? 0) }))
-    .filter((m) => m.missing > 0)
-  return open.length || missing.length ? { open, missing } : null
+  return open.length ? { open } : null
 }
 
 export function shippingBlockMessage(b: ShippingBlock): string {
-  const parts: string[] = []
-  if (b.missing.length) parts.push(`Issue a job work challan for ${b.missing.map((m) => `${m.missing} × ${m.name}`).join(", ")}.`)
-  if (b.open.length) {
-    parts.push(`Mark ${b.open.length === 1 ? "challan" : "challans"} ${b.open.join(", ")} received back from the tailor.`)
-  }
-  return `The order can be shipped once every piece is back from the tailor. ${parts.join(" ")}`
+  return `The order can be shipped once the pieces sent to the tailor are back. Mark ${b.open.length === 1 ? "challan" : "challans"} ${b.open.join(", ")} received back from the tailor.`
+}
+
+export function piecesWithoutChallan(items: ChallanItem[], challans: ChallanState[]): { name: string; missing: number }[] {
+  const onChallan = quantitiesOnChallans(challans)
+  return items
+    .filter((i) => i.needsChallan)
+    .map((i) => ({ name: i.name, missing: i.quantity - (onChallan.get(i.id) ?? 0) }))
+    .filter((m) => m.missing > 0)
+}
+
+export function withoutChallanNote(missing: { name: string; missing: number }[]): string {
+  const list = missing.map((m) => `${m.missing} × ${m.name}`).join(", ")
+  return `${list} ${missing.length === 1 && missing[0].missing === 1 ? "is" : "are"} not on a job work challan. If a tailor is making ${missing.length === 1 && missing[0].missing === 1 ? "it" : "them"}, issue a challan before the fabric goes to them; otherwise the order can be shipped as it is.`
 }
 
 export const challanPiecesText = (pieces: ChallanPiece[]) =>
